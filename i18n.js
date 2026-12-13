@@ -266,6 +266,8 @@ Hold counter|Segurar contador
 Clock ticks|Pulsos do relógio
 Counter|Contador
 The tick arrived, but Hold kept the number at {number}.|O pulso chegou, mas Segurar manteve o número em {number}.
+Hold is on. The next tick will not change the counter.|Contador segurado. O próximo pulso não muda o número.
+Hold is off. The next tick will count again.|Contador solto. O próximo pulso volta a contar.
 One tick moved the counter to {number}.|Um pulso mudou o contador para {number}.
 Tap the bell to send one clock tick.|Dê um pulso para enviar uma batida do relógio.
 Plan a few moves first, then walk the route.|Planeje alguns movimentos e depois percorra o caminho.
