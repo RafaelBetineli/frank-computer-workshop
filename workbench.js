@@ -179,7 +179,7 @@ export function mountWorkbench(root, board, lessonLinks, progress) {
     notice = '';
     switch (id) {
       case 'restart':
-        if (!window.confirm(t('Start over? This clears the Glowbox, its program, and completed lessons on this device.'))) return;
+        if (!window.confirm(t('Start over? This clears the Glowbox, its program, lesson drafts, and completed lessons on this device.'))) return;
         board.restart();
         progress.clear();
         selected = board.viewStage;

@@ -22,7 +22,7 @@ const staticText = [...document.querySelectorAll('[data-text]')].map(node => [no
 const chapterMembers = groupChapters();
 const speakers = { Lumi: 'Lumi the firefly', Tico: 'Tico the turtle', Nori: 'Nori the otter' };
 const progress = {
-  any: () => done.size > 0,
+  any: () => done.size > 0 || drafts.size > 0,
   clear() {
     done.clear();
     drafts.clear();

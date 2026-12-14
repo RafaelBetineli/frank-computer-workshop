@@ -430,7 +430,7 @@ Our lights went out! Fill the jar, then run the clockwork again.|Nossas luzes ap
 Send Tico forward. Count the stars behind him!|Mande Tico avançar. Conte as estrelas atrás dele!
 Load the trail. It will use the number the clockwork sent.|Carregue o rastro. Ele vai usar o número que a engrenagem enviou.
 Start a fresh adventure|Começar outra aventura
-Start over? This clears the Glowbox, its program, and completed lessons on this device.|Recomeçar? Isso apaga a Caixa-Luz, seu programa e as lições concluídas neste dispositivo.
+Start over? This clears the Glowbox, its program, lesson drafts, and completed lessons on this device.|Recomeçar? Isso apaga a Caixa-Luz, seu programa, os rascunhos e as lições concluídas neste dispositivo.
 Close the Glowbox|Fechar a Caixa-Luz
 Inside the Glowbox|Dentro da Caixa-Luz
 `.trim().split('\n').map(line => line.split('|')));
