@@ -250,7 +250,7 @@ export const lessons = [
   lesson('storage', 'memory', 'Tico', 'ram', [
     'When the lights go out', 'Save the station drawing',
     'A storm is coming. Tico has a drawing on his workbench and a flash copy in the drawer. The station also has startup instructions in ROM.',
-    'Edit, save, and edit again. Turn off the power. Switch back on and load the saved copy.',
+    'Edit the drawing, save a copy, then edit it again. Turn the machine off and back on. Before loading the copy, look at RAM, ROM, and flash. What do you see in each one? Now load the saved copy. What changed in RAM?',
     'The workbench is RAM. The drawer is flash. The second edit only reached the workbench.',
     'Use a sheet for RAM, a second sheet for saved flash, and a printed startup card for ROM.',
     'Main RAM typically uses DRAM, which stores charge that needs refreshing. ROM here is fixed and survives power loss. Flash is persistent and rewritable. Modern firmware can live in flash.',
@@ -258,7 +258,7 @@ export const lessons = [
   ], [
     'Quando a energia cai', 'Salve o desenho da estação',
     'Uma tempestade está chegando. Tico tem um desenho na bancada e pode guardar uma cópia na memória flash. A estação também tem instruções de partida na ROM.',
-    'Edite, salve e edite de novo. Desligue a energia. Religue e carregue a cópia salva.',
+    'Edite o desenho, salve uma cópia e edite de novo. Desligue e religue a máquina. Antes de carregar a cópia, olhe a RAM, a ROM e a memória flash. O que aparece em cada uma? Agora carregue a cópia salva. O que mudou na RAM?',
     'A bancada é a RAM. A gaveta é a memória flash. A segunda edição ficou só na bancada.',
     'Use uma folha para a RAM, outra para a cópia salva na memória flash e um cartão impresso com as instruções da ROM.',
     'A memória principal normalmente usa DRAM, que guarda carga elétrica e precisa ser atualizada periodicamente. A ROM desta lição é fixa e retém os dados sem energia. A memória flash também retém dados e pode ser regravada. Firmware moderno pode ficar em flash.',
