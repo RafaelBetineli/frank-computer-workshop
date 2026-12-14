@@ -72,6 +72,7 @@ function applyLanguage(value, updateURL = false) {
 }
 
 function renderTrail() {
+  workshop.style.setProperty('--lesson-progress', `${100 * done.size / lessons.length}%`);
   const chapters = [...chapterMembers.entries()].map(([chapter, members]) => {
     const step = lessons.indexOf(members[0]);
     const label = members[0].localize(getLanguage()).chapterName;
@@ -85,7 +86,7 @@ function renderTrail() {
   }).join('');
   trail.innerHTML = `
     <h2>${t('Your lesson trail')}</h2>
-    <div class="progress-track" aria-hidden="true"><span style="width:${100 * done.size / lessons.length}%"></span></div>
+    <div class="progress-track" aria-hidden="true"><span></span></div>
     <small class="progress-text">${t('{done} of {total} lessons complete', { done: done.size, total: lessons.length })}</small>
     ${chapters}`;
 }
@@ -153,7 +154,7 @@ function renderLesson(entry) {
   const part = parts.find(entryPart => entryPart.labs.includes(item.id));
   lesson.innerHTML = `
     <a class="back-to-build" href="#build">← ${t('Back to your machine')}</a>
-    <p class="eyebrow">${t('Lesson {now} / {total}', { now: String(index + 1).padStart(2, '0'), total: lessons.length })}</p>
+    <p class="eyebrow lesson-step">${t('Lesson {now} / {total}', { now: String(index + 1).padStart(2, '0'), total: lessons.length })}</p>
     <h2 id="lesson-title">${item.title}</h2>
     <div class="mission">
       <svg viewBox="0 0 80 80" aria-hidden="true"><use href="./assets/crew.svg#${item.character.toLowerCase()}"/></svg>
