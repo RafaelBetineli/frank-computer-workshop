@@ -164,7 +164,7 @@ export function clock(root) {
       update(t('Tap the bell to send one clock tick.'));
     } else {
       hold = !hold;
-      update(t('Tap the bell to send one clock tick.'));
+      update(t(hold ? 'Hold is on. The next tick will not change the counter.' : 'Hold is off. The next tick will count again.'));
     }
   });
   update(t('Tap the bell to send one clock tick.'));
