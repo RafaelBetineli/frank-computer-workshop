@@ -67,7 +67,7 @@ function partArt(index) {
   return `<svg viewBox="0 0 96 76" aria-hidden="true" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${art[index]}</svg>`;
 }
 
-export function mountWorkbench(root, board, lessonLinks) {
+export function mountWorkbench(root, board, lessonLinks, progress) {
   let selected = board.viewStage;
   let notice = '';
   let error = '';
@@ -117,7 +117,7 @@ export function mountWorkbench(root, board, lessonLinks) {
             ${selected > 1 ? `<p><strong>${t('Before this part')}</strong> · ${t(parts[selected - 2].gain)}</p>` : ''}
             <details class="bench-links"><summary>${t('Practice this part')}</summary>${lessonLinks(part.labs)}</details>
             <details class="bench-links"><summary>${t('Explore the other practice labs')}</summary>${lessonLinks(parts.flatMap(entry => entry.labs))}</details>
-            ${state.installed ? control('restart', t('Start a fresh adventure')) : ''}
+            ${state.installed || progress.any() ? control('restart', t('Start a fresh adventure')) : ''}
           </div>
         </details>
       </div>
@@ -179,8 +179,9 @@ export function mountWorkbench(root, board, lessonLinks) {
     notice = '';
     switch (id) {
       case 'restart':
-        if (!window.confirm(t('Start over? This clears the Glowbox and its program on this device.'))) return;
+        if (!window.confirm(t('Start over? This clears the Glowbox, its program, lesson drafts, and completed lessons on this device.'))) return;
         board.restart();
+        progress.clear();
         selected = board.viewStage;
         toolbox = false;
         break;

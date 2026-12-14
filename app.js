@@ -21,6 +21,14 @@ const drafts = new Map();
 const staticText = [...document.querySelectorAll('[data-text]')].map(node => [node, node.textContent]);
 const chapterMembers = groupChapters();
 const speakers = { Lumi: 'Lumi the firefly', Tico: 'Tico the turtle', Nori: 'Nori the otter' };
+const progress = {
+  any: () => done.size > 0 || drafts.size > 0,
+  clear() {
+    done.clear();
+    drafts.clear();
+    try { localStorage.removeItem(storageKey); } catch { /* Progress is already cleared for this visit. */ }
+  }
+};
 let active;
 let cleanup;
 
@@ -126,7 +134,7 @@ function renderBuild() {
   active = null;
   workshop.hidden = true;
   build.hidden = false;
-  cleanup = mountWorkbench(build, board, lessonLinks);
+  cleanup = mountWorkbench(build, board, lessonLinks, progress);
   if (guide.open) renderGuide();
 }
 
