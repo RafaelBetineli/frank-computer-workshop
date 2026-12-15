@@ -105,12 +105,13 @@ Bring a lantern|Traga uma lanterna
 Dock is clear|O cais está livre
 No message in this codebook|Este código não tem mensagem
 Signal {bits}: {message}.|Sinal {bits}: {message}.
-Lumi: {count} parcel|Lumi: {count} encomenda
-Tico: {count} parcel|Tico: {count} encomenda
-Crates of two|Caixas com dois
+Tap Lumi or Tico.|Toque em Lumi ou Tico.
+{name} has one loose parcel.|{name} tem uma encomenda solta.
+Both parcels are in one crate!|Duas encomendas na mesma caixa!
+Crates|Caixas
 Loose parcels|Encomendas soltas
 Peek at the adder|Veja o somador por dentro
-Carry is {carry}. Sum is {sum}. Read together: {bits}.|Vai-um: {carry}. Soma: {sum}. Juntos: {bits}.
+{a} + {b} = {total} → {bits} in binary|{a} + {b} = {total} → {bits} em binário
 Raise flag|Erguer bandeira
 Release button|Soltar botão
 Lower flag|Baixar bandeira
