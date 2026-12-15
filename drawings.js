@@ -93,19 +93,25 @@ export function latchDrawing(bit) {
   `);
 }
 
-export function turtleDrawing(machine, marker = null, starlight = false) {
+export function turtleDrawing(machine, marker = null, starlight = false, previous = null) {
   const { ram, pixels } = machine;
   const size = 16;
   const inset = 8;
   const extent = GRID * size + 2 * inset;
   const center = coordinate => inset + coordinate * size + size / 2;
   const lit = [...pixels].flatMap((value, index) => {
-    if (!value) return [];
+    if (!value && !previous?.[index]) return [];
     const x = index % GRID;
     const y = Math.floor(index / GRID);
     if (starlight) {
       return [`<path d="M0-6 1.8-1.8 6 0 1.8 1.8 0 6-1.8 1.8-6 0-1.8-1.8Z"
         transform="translate(${center(x)} ${center(y)})" fill="#ffe3a2"/>`];
+    }
+    if (previous?.[index]) {
+      return [`<g transform="translate(${center(x)} ${center(y)})">
+        <rect x="-7" y="-7" width="14" height="14" rx="3" fill="none" stroke="#ffda88" stroke-width="1.6" stroke-dasharray="3 2"/>
+        ${value ? '<rect x="-5" y="-5" width="10" height="10" rx="2" fill="#a5ebcd"/>' : ''}
+      </g>`];
     }
     return [`<rect x="${inset + x * size + 1}" y="${inset + y * size + 1}" width="14" height="14" rx="3" fill="#a5ebcd"/>`];
   }).join('');
@@ -116,7 +122,11 @@ export function turtleDrawing(machine, marker = null, starlight = false) {
   const heading = t(['East', 'South', 'West', 'North'][ram[HEADING]]);
   const label = t('Turtle at column {x}, row {y}, facing {heading}. Marked cells: {cells}.', {
     x: ram[X], y: ram[Y], heading, cells: pixels.reduce((sum, bit) => sum + bit, 0)
-  }) + (marker ? ' ' + t('Parcel marker at column {x}, row {y}.', marker) : '');
+  }) + (marker ? ' ' + t('Parcel marker at column {x}, row {y}.', marker) : '') +
+    (previous ? ' ' + t('Previous drawing: {cells} marked cells, {shared} in common.', {
+      cells: previous.reduce((sum, bit) => sum + bit, 0),
+      shared: previous.reduce((sum, bit, i) => sum + bit * pixels[i], 0)
+    }) : '');
   return `<svg viewBox="0 0 ${extent} ${extent}" role="img" aria-label="${label}">
     <g stroke="#63517d" stroke-width=".7">${grid}</g>${lit}
     ${marker ? `<rect x="${center(marker.x) - 5}" y="${center(marker.y) - 5}" width="10" height="10" rx="2" fill="#ffd37f" stroke="#412c4b"/>

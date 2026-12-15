@@ -18,14 +18,16 @@ const storageKey = 'computer-workshop:completed';
 const languageKey = 'computer-workshop:language';
 const done = readProgress();
 const drafts = new Map();
+const previousDrawings = new Map();
 const staticText = [...document.querySelectorAll('[data-text]')].map(node => [node, node.textContent]);
 const chapterMembers = groupChapters();
 const speakers = { Lumi: 'Lumi the firefly', Tico: 'Tico the turtle', Nori: 'Nori the otter' };
 const progress = {
-  any: () => done.size > 0 || drafts.size > 0,
+  any: () => done.size > 0 || drafts.size > 0 || previousDrawings.size > 0,
   clear() {
     done.clear();
     drafts.clear();
+    previousDrawings.clear();
     try { localStorage.removeItem(storageKey); } catch { /* Progress is already cleared for this visit. */ }
   }
 };
@@ -180,7 +182,7 @@ function renderLesson(entry) {
     <p>${item.challenge}</p>
     <details><summary>${t('Show a hint')}</summary><p>${item.hint}</p></details>
     <a class="bench-lab-return" href="#build">${t(part.name)} →</a>`;
-  cleanup = lab.mount(lesson.querySelector('.lab'), drafts.get(item.id));
+  cleanup = lab.mount(lesson.querySelector('.lab'), drafts.get(item.id), previousDrawings);
   const mark = lesson.querySelector('#mark-complete');
   const updateMark = () => {
     mark.textContent = done.has(item.id) ? '✓ ' + t('Lesson complete') : t('Mark complete');

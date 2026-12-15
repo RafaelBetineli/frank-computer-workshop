@@ -167,6 +167,10 @@ Execute|Execução
 Stopped|Parou
 Your program|Seu programa
 Load program|Carregar programa
+Compare drawings|Comparar desenhos
+Before|Antes
+Now|Agora
+Previous drawing: {cells} marked cells, {shared} in common.|Desenho anterior: {cells} casas marcadas, {shared} em comum.
 Loaded source|Código carregado
 Step command|Passo de comando
 Run|Rodar
