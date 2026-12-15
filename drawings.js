@@ -127,6 +127,31 @@ export function turtleDrawing(machine, marker = null, starlight = false) {
   </svg>`;
 }
 
+export function parcelDrawing() {
+  const parcel = (name, paper, tape) => `
+    <g class="parcel-item parcel-${name.toLowerCase()}">
+      <rect x="-37" y="-64" width="74" height="66" rx="6" fill="${paper}"/>
+      <path d="M-37-49h74M-7-64h14v66H-7z" fill="${tape}"/>
+      <rect x="-29" y="-45" width="58" height="26" rx="4" fill="#fffdf4" stroke-width="1.5"/>
+      <text y="-26" text-anchor="middle" font-size="18" font-weight="750" fill="#382850" stroke="none">${name}</text>
+    </g>`;
+  return `<svg viewBox="0 0 460 122" aria-hidden="true" stroke="#473256" stroke-width="2.6" stroke-linejoin="round">
+    <path d="M26 100h178m52 0h178" stroke="#d4c6e7" stroke-width="4" stroke-linecap="round"/>
+    <g class="parcel-crate">
+      <path d="M26 58l12-25h154l12 25v39H26z" fill="#ad6e4a"/>
+      <path d="M28 58h174" stroke="#774e42"/>
+    </g>
+    ${parcel('Lumi', '#ffda78', '#f59756')}
+    ${parcel('Tico', '#83e1c3', '#4eae9c')}
+    <g class="parcel-crate">
+      <rect x="26" y="63" width="178" height="35" rx="4" fill="#ecaa68"/>
+      <rect x="22" y="60" width="186" height="10" rx="3" fill="#ffd28d"/>
+      <rect x="92" y="78" width="46" height="9" rx="4.5" fill="#774e42"/>
+      <path d="M39 76v16m152-16v16" stroke="#ad6e4a" stroke-width="5"/>
+    </g>
+  </svg>`;
+}
+
 export function adderDrawing(a, b) {
   const signal = level => level ? 'signal high' : 'signal';
   const carry = a & b;

@@ -1,4 +1,4 @@
-import { adderDrawing, circuitDrawing, processorDrawing, turtleDrawing } from './drawings.js';
+import { adderDrawing, circuitDrawing, parcelDrawing, processorDrawing, turtleDrawing } from './drawings.js';
 import { Machine, arithmeticProgram, countdownProgram, compileTurtle, formatInstruction } from './machine.js';
 
 import { escapeHTML, section, tiles, tile, action, panel, bind } from './lab-ui.js';
@@ -64,24 +64,36 @@ function binary(root, codebook = false) {
 function adder(root) {
   let a = 0;
   let b = 0;
-  const ui = panel(root, action('a', '') + action('b', ''),
+  const character = name => `<svg width="32" height="32" aria-hidden="true"><use href="./assets/crew.svg#${name.toLowerCase()}"/></svg>${name}`;
+  const ui = panel(root, action('a', character('Lumi')) + action('b', character('Tico')),
     `<div class="stage-stack">
-      <div class="parcels"></div>
+      <div class="parcels" role="img">
+        <span>${t('Crates')}</span><span>${t('Loose parcels')}</span>
+        ${parcelDrawing()}
+        <strong class="crate-count"></strong><strong class="loose-count"></strong>
+      </div>
+      <p class="bit-table"></p>
       <details class="peek"><summary>${t('Peek at the adder')}</summary><div class="diagram-stack"></div></details>
     </div>`);
+  const parcels = ui.stage.querySelector('.parcels');
   function update() {
     const sum = a ^ b;
     const carry = a & b;
-    ui.stage.querySelector('.parcels').innerHTML = tiles(
-      tile(t('Crates of two'), (carry ? '▣ ' : '') + carry, carry) +
-      tile(t('Loose parcels'), (sum ? '▪ ' : '') + sum, sum)
-    ) + `<p class="bit-table">${a} + ${b} → <strong>${carry}${sum}</strong></p>`;
+    parcels.setAttribute('aria-label', `${t('Crates')}: ${carry}. ${t('Loose parcels')}: ${sum}.`);
+    parcels.classList.toggle('packed', Boolean(carry));
+    parcels.querySelector('.parcel-lumi').toggleAttribute('hidden', !a);
+    parcels.querySelector('.parcel-tico').toggleAttribute('hidden', !b);
+    parcels.querySelector('.crate-count').textContent = carry;
+    parcels.querySelector('.loose-count').textContent = sum;
+    ui.stage.querySelector('.bit-table').textContent = t('{a} + {b} = {total} → {bits} in binary', {
+      a, b, total: a + b, bits: '' + carry + sum
+    });
     ui.stage.querySelector('.diagram-stack').innerHTML = adderDrawing(a, b);
-    ui.label('a', t('Lumi: {count} parcel', { count: a }));
-    ui.label('b', t('Tico: {count} parcel', { count: b }));
     ui.toggle('a', a);
     ui.toggle('b', b);
-    ui.status(t('Carry is {carry}. Sum is {sum}. Read together: {bits}.', { carry, sum, bits: '' + carry + sum }));
+    ui.status(carry ? t('Both parcels are in one crate!') :
+      sum ? t('{name} has one loose parcel.', { name: a ? 'Lumi' : 'Tico' }) :
+      t('Tap Lumi or Tico.'));
   }
   bind(root, id => {
     if (id === 'a') a = 1 - a;
