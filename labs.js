@@ -218,7 +218,7 @@ function arithmeticLab(root, mode) {
   update();
 }
 
-function turtle(root, mode, draft) {
+function turtle(root, mode, draft, previousDrawings) {
   const inspect = mode === 'capstone';
   const { forward, right, repeat } = words();
   const starter = mode === 'repeat'
@@ -229,7 +229,7 @@ function turtle(root, mode, draft) {
   let timer = null;
   const ui = panel(root, action('command', t('Step command'), true) +
     (inspect ? action('step', t('Step instruction')) : '') + action('run', t('Run')) + action('reset', t('Reset')) +
-    (inspect ? action('phase', t('Step phase')) : ''),
+    (inspect ? action('phase', t('Step phase')) : action('compare', t('Compare drawings'))),
   `<div class="stage-stack">
     <div class="console">
       <div><label for="program" class="caption turtle-help">${t('Your program')}</label>
@@ -245,6 +245,20 @@ function turtle(root, mode, draft) {
   const editor = ui.stage.querySelector('textarea');
   const sourceView = ui.stage.querySelector('.source-view');
   const screen = ui.stage.querySelector('.turtle-screen');
+  const compare = ui.get('compare');
+  let comparing = false;
+  function drawScreen() {
+    const previous = comparing ? previousDrawings.get(mode) : null;
+    screen.innerHTML = turtleDrawing(machine, null, false, previous);
+    if (!compare) return;
+    compare.hidden = !previousDrawings.has(mode);
+    ui.toggle('compare', comparing);
+    if (previous) {
+      screen.insertAdjacentHTML('beforeend', `<div class="trail-key">
+        <span>${t('Before')}</span><span>${t('Now')}</span>
+      </div>`);
+    }
+  }
   editor.value = draft ?? loadedSource;
   if (draft !== undefined) {
     editor.dataset.edited = '';
@@ -268,7 +282,7 @@ function turtle(root, mode, draft) {
       const active = number === source;
       return `<li${active ? ' class="active-source" aria-current="step"' : ''}>${number} · ${escapeHTML(line)}</li>`;
     }).join('');
-    screen.innerHTML = turtleDrawing(machine);
+    drawScreen();
     if (inspect) {
       ui.stage.querySelector('.cpu-panel').innerHTML = section(t('Program memory'), listing(machine)) +
         readouts(machine, true) + `<div class="diagram-stack">${processorDrawing(machine, true)}</div>
@@ -292,10 +306,18 @@ function turtle(root, mode, draft) {
     update(t('Program edited. Press Load program to use your changes.'));
   });
   bind(root, id => {
+    if (id === 'compare') {
+      comparing = !comparing;
+      drawScreen();
+      return;
+    }
     if (id === 'load') {
       stop();
       try {
         const compiled = compileTurtle(editor.value);
+        if (compare && editor.value !== loadedSource && machine.pixels.reduce((sum, bit) => sum + bit, 0) > 1) {
+          previousDrawings.set(mode, machine.pixels.slice());
+        }
         loadedSource = editor.value;
         machine = new Machine(compiled, true);
         editor.removeAttribute('aria-invalid');
@@ -353,7 +375,7 @@ export const labs = {
   cpu: lab('Single-step computer', root => arithmeticLab(root, 'cpu'), true),
   branch: lab('Countdown loop', root => arithmeticLab(root, 'branch'), true),
   pixels: lab('Pixel output machine', root => arithmeticLab(root, 'pixels'), true),
-  turtle: lab('Text programming desk', (root, draft) => turtle(root, 'turtle', draft), true),
-  repeat: lab('Text programming desk', (root, draft) => turtle(root, 'repeat', draft), true),
+  turtle: lab('Text programming desk', (root, draft, previous) => turtle(root, 'turtle', draft, previous), true),
+  repeat: lab('Text programming desk', (root, draft, previous) => turtle(root, 'repeat', draft, previous), true),
   capstone: lab('Turtle and CPU inspector', (root, draft) => turtle(root, 'capstone', draft), true)
 };

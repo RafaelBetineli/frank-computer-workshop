@@ -369,7 +369,7 @@ export const lessons = [
   lesson('turtle', 'trail', 'Tico', 'route', [
     'Type the route', 'Write Tico’s first text program',
     'Remember the route you planned for Tico? Type the directions this time. The machine turns your words into instructions, and the display keeps a trail.',
-    'Change the first distance from 2 to 3. Load your program, run it, and compare the trails.',
+    'Run the program. Change FORWARD 2 to FORWARD 3. Load it and run it again. Choose “Compare drawings”. Where does Tico turn now?',
     'Load the new text before stepping. A turn changes where Tico looks, but leaves him on his square.',
     'Act out the starter program on paper first. Invite the child to change only one number before trying something new.',
     'The Logo-like language translates text into the tiny CPU’s instructions. Forward plots every entered cell. The grid wraps at its edges.',
@@ -377,7 +377,7 @@ export const lessons = [
   ], [
     'Digite o caminho', 'Escreva o primeiro programa de Tico',
     'Lembra do caminho que você planejou para Tico? Agora digite as ordens. A máquina transforma suas palavras em instruções, e a tela guarda o rastro.',
-    'Troque a primeira distância de 2 para 3. Carregue o programa, rode e compare os rastros.',
+    'Rode o programa. Troque AVANCE 2 por AVANCE 3. Carregue e rode de novo. Toque em “Comparar desenhos”. Onde Tico vira agora?',
     'Carregue o texto novo antes de avançar. Uma curva muda para onde Tico olha, mas ele fica na mesma casa.',
     'Encenem primeiro o programa inicial no papel. Convide a criança a mudar apenas um número antes de tentar outra coisa.',
     'A linguagem inspirada em Logo traduz o texto para instruções da CPU didática. Avançar marca cada casa visitada. A grade continua do lado oposto nas bordas.',
@@ -386,7 +386,7 @@ export const lessons = [
   lesson('repeat', 'trail', 'Lumi', 'primm', [
     'Repeat a pattern', 'Draw a square with one rule',
     'Lumi sees the same two commands on all four sides of her map. Tell Tico to repeat those commands so you can change every side at once.',
-    'Make a square, then change the distance inside REPEAT. Does it change all four sides?',
+    'Run the program to draw a square. Change the distance after FORWARD. Load it and run it again. Choose “Compare drawings”. Did all four sides change?',
     'Each side is one forward move and one right turn. Four turns of 90° bring Tico back to his starting direction.',
     'Walk the first side on a grid. Ask the child what two commands would have to happen again on every side.',
     'This language expands a bounded REPEAT while loading the program. The earlier countdown repeats by checking and jumping during execution. Both express repetition at different levels.',
@@ -394,7 +394,7 @@ export const lessons = [
   ], [
     'Repita um padrão', 'Desenhe um quadrado com uma regra',
     'Lumi vê os mesmos dois comandos nos quatro lados do mapa. Peça a Tico para repeti-los. Assim, uma mudança pode alterar todos os lados de uma vez.',
-    'Faça um quadrado e depois mude a distância dentro de REPITA. Os quatro lados mudaram?',
+    'Rode o programa para desenhar um quadrado. Mude a distância depois de AVANCE. Carregue e rode de novo. Toque em “Comparar desenhos”. Os quatro lados mudaram?',
     'Cada lado tem um avanço e uma curva à direita. Quatro curvas de 90° devolvem Tico à direção inicial.',
     'Percorram o primeiro lado da grade. Pergunte quais dois comandos precisam acontecer de novo em cada lado.',
     'Esta linguagem expande REPITA quando carrega o programa. Já a contagem regressiva anterior repete por meio de um teste e de saltos durante a execução. São dois níveis diferentes de representar repetição.',
