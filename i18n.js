@@ -398,8 +398,8 @@ Wake the sparkstone|Acenda a pedra de faísca
 Open the lever|Abra a alavanca
 Pull the lever|Puxe a alavanca
 Catch the signal|Capture o sinal
-From the jar|Do frasco
-Clockwork sends|A engrenagem envia
+Jar|Frasco
+Clockwork|Engrenagem
 Tap the gear|Toque na engrenagem
 Feed the clockwork|Alimente a engrenagem
 Read|Ler
