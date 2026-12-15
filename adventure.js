@@ -112,8 +112,8 @@ function keys(board) {
   ).join('')}</div>`;
 }
 
-function readout(label, value) {
-  return `<div class="story-number"><small>${t(label)}</small><strong>${value ?? '–'}</strong></div>`;
+function readout(label, value, highlighted = false) {
+  return `<div class="story-number${highlighted ? ' highlighted' : ''}"><small>${t(label)}</small><strong>${value ?? '–'}</strong></div>`;
 }
 
 function consoleFace(board, selected, buttons) {
@@ -135,7 +135,13 @@ function consoleFace(board, selected, buttons) {
     </div>`;
   }
   if (step === 4 || output === null) {
-    return `<div class="gear-console">${readout('From the jar', ram)}${readout('Clockwork sends', output)}
+    const last = board.cpu?.last?.op;
+    return `<div class="gear-console">
+      <div class="gear-values" role="status" aria-atomic="true">
+        ${readout('Jar', ram)}
+        ${readout('Clockwork', last ? board.cpu.acc : null, last === 'LOAD' || last === 'ADD')}
+        ${readout('Output', output, last === 'OUT')}
+      </div>
       ${board.cpu && !board.cpu.halted ? buttons('clock', 'Tap the gear', '⚙') : buttons('load-cpu', 'Feed the clockwork', '⟶')}
       <div class="clock-beats" aria-label="${t('Clock & CPU')}">${['Read', 'Add one', 'Send'].map((label, i) =>
         `<span class="${board.state.cpuSteps > i ? 'beat-done' : ''}">${t(label)}</span>`).join('')}</div>
