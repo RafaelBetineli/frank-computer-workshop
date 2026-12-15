@@ -352,7 +352,7 @@ export const lessons = [
   lesson('pixels', 'machine', 'Tico', 'pixels', [
     'Draw with bits', 'Send the CPU result to a screen',
     'Tico wants the window to show the station signal. In this display, a 1 lights a square and a 0 leaves it dark. See when the signal appears on the display.',
-    'Try 2 + 3, then 2 + 4. Which three pixels on the right do you predict for each?',
+    'If you see “Use 2 + 3”, click it. Otherwise, click “Reset”. Click “Step instruction” twice and compare the accumulator with the screen. Which of the three rightmost pixels will light up on the next step? Step once more to check. Then click “Use 2 + 4” and make another prediction after two steps.',
     'Five is 101 and six is 110. The display updates at OUT, after ADD.',
     'Lay out eight cards as pixels. Let the child predict the pattern before stepping the output instruction.',
     'The small screen reads an output register. Larger images can be held in display memory. Ordinary programs write values via hardware interfaces rather than switching individual LEDs by hand.',
@@ -360,7 +360,7 @@ export const lessons = [
   ], [
     'Desenhe com bits', 'Envie o resultado da CPU à tela',
     'Tico quer mostrar o sinal da estação na janela. Nesta tela, o bit 1 acende um quadrado e o bit 0 o deixa apagado. Veja em que momento o sinal aparece.',
-    'Teste 2 + 3 e depois 2 + 4. Que padrão você espera ver nos três pixels da direita em cada caso?',
+    'Se aparecer “Usar 2 + 3”, clique nele. Caso contrário, clique em “Reiniciar”. Clique duas vezes em “Passo de instrução” e compare o acumulador com a tela. Quais dos três pixels da direita vão acender no próximo passo? Dê mais um passo para conferir. Depois, clique em “Usar 2 + 4” e faça outra previsão após dois passos.',
     'Cinco é 101 e seis é 110. A tela muda no comando SAÍDA, depois de SOMAR.',
     'Coloque oito cartões em linha para representar os pixels. Peça à criança para prever o padrão antes de executar a instrução de saída.',
     'A telinha lê um registrador de saída. Imagens maiores podem ser guardadas na memória de vídeo. Programas escrevem valores por interfaces de hardware em vez de acender LEDs manualmente.',
