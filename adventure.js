@@ -5,7 +5,7 @@ import { GRID } from './machine.js';
 const cast = { lumi: 'Lumi', tico: 'Tico', nori: 'Nori' };
 const episodes = {
   1: ['The lighthouse went out. The last ferry is still out there! Can you plug in our sparkstone?', 'There! One little light. Let’s teach it when to shine.'],
-  2: ['I found the keys! Could we make the lamp shine only when we turn both?', 'Two keys, one light. Can we bottle the signal they made?'],
+  2: ['I found three keys! Which ones control the lamp?', 'The lamp is on! Try C. What changes?'],
   3: ['I brought a moon jar. Catch the signal, then wiggle a key. Will the number stay inside?', 'It stayed! Now the machine can use that number even if we touch the keys.'],
   4: ['I’ve wound the clockwork. Give it the number from the jar and tap the gear, one beat at a time.', 'The clockwork sent a new number. Tico can use it to lay a trail!'],
   5: ['I’ll lay stars where you tell me to go. Let’s send my first command and see where the trail leads.', 'Look! The ferry can see our stars. What if you send me a different number?']
@@ -18,7 +18,7 @@ export function adventureScene(board, { selected, tested, fitted, part, partArt,
   const arrived = state.tested === 5 && active === 5 && marked > 1;
   const shoreline = arrived ? harborTrail(board.drawing.pixels) : '';
   const character = cast[part.character];
-  const dialogue = sceneDialogue(board, selected, tested, fitted, arrived);
+  const dialogue = sceneDialogue(board, selected, tested, fitted, arrived, cue);
   const title = selected === 1 ? 'The last ferry' : part.mission;
   return `
     <section class="adventure" data-beacon="${board.lamp}" data-arrived="${arrived}" data-cue="${cue}" aria-labelledby="bench-title">
@@ -87,15 +87,15 @@ function harborTrail(pixels) {
   }).join('');
 }
 
-function sceneDialogue(board, step, completed, fitted, arrived) {
+function sceneDialogue(board, step, completed, fitted, arrived, cue) {
   const { power, ram, output } = board.state;
   if (board.unplugged) return t('I pulled out the last part. See what our machine can still do?');
-  if (completed && step < 5) return t(episodes[step][1]);
+  if (completed && step < 5 && step !== 2) return t(episodes[step][1]);
   if (step === 5 && arrived) return t(episodes[step][1]);
   if (!fitted) return t(episodes[step][0]);
   if (!power) return t('Sparkstone’s in! Press it to wake the machine.');
   if (step === 1) return t('Now pull the little lever. Can you bring the lighthouse back?');
-  if (step === 2) return t('Try one key first. What changes when you turn on the other one?');
+  if (step === 2) return keyDialogue(board, completed, cue);
   if (step === 3) return t(ram === null ? 'Tap the jar to catch the number you see.' : 'Now try a different key. The number in the jar should stay put.');
   if (step === 4) {
     if (ram === null) return t('We need a number in the jar first. Catch one with the keys.');
@@ -105,8 +105,38 @@ function sceneDialogue(board, step, completed, fitted, arrived) {
   return t(board.drawing ? 'Send Tico forward. Count the stars behind him!' : 'Load the trail. It will use the number the clockwork sent.');
 }
 
-function keys(board) {
-  return `<div class="moon-keys" aria-label="${t('Switch board')}">${board.state.switches.map((bit, i) =>
+function keyDialogue(board, completed, cue) {
+  const { rule, switches: [a, b] } = board.state;
+  if (board.lamp && completed) {
+    return t(cue === 'bit-2' ? 'The number changed, but the light stayed on! Shall we save the signal?' : episodes[2][1]);
+  }
+  if (rule === 'dark') return t(board.lamp ? 'The lamp is on. Try turning A on.' : 'What happens if you turn A off?');
+  if (board.lamp) return t('Turn off both A and B. What happens to the light?');
+  if (rule === 'either') return t('Can you light the lamp with just A or just B?');
+  if (a || b) return t('{key} is on. What if you turn on {other} too?', { key: a ? 'A' : 'B', other: a ? 'B' : 'A' });
+  return t('Try A and B. Is one enough to light the lamp?');
+}
+
+export function switchHint(rule) {
+  return t(rule === 'dark' ? 'Only A controls the lamp. All three switches make the signal.' :
+    'A and B control the lamp. All three switches make the signal.');
+}
+
+function keyLamp(board) {
+  return `<span class="key-lamp" data-single="${board.state.rule === 'dark'}" role="img"
+      aria-label="${t(board.lamp ? 'Lamp is lit' : 'Lamp is dark')}">
+    <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+      ${board.lamp ? '<path d="M20 2v3M6 6l3 3M34 6l-3 3M2 19h3m30 0h3"/>' : ''}
+      <path d="M15 30c0-5-6-5-6-12a11 11 0 0 1 22 0c0 7-6 7-6 12Z" fill="${board.lamp ? '#ffe390' : '#53466f'}"/>
+      <path d="M16 34h8m-6 4h4"/>
+    </svg>
+  </span>`;
+}
+
+function keys(board, showLamp = false) {
+  return `<div class="moon-keys" role="group" aria-label="${showLamp ? switchHint(board.state.rule) : t('Switch board')}">
+    ${showLamp ? keyLamp(board) : ''}
+    ${board.state.switches.map((bit, i) =>
     `<button type="button" class="moon-key key-${i}" data-board-action="bit-${i}" aria-pressed="${Boolean(bit)}"
       aria-label="${'ABC'[i]} · ${t('Switch worth {weight}', { weight: [4, 2, 1][i] })}"><strong>${'ABC'[i]}</strong><small>${bit}</small></button>`
   ).join('')}</div>`;
@@ -125,7 +155,7 @@ function consoleFace(board, selected, buttons) {
     <span class="pilot-light" aria-label="${t(board.lamp ? 'Lamp is lit' : 'Lamp is dark')}" role="img">✺</span>
     ${buttons('lamp', board.state.lampSwitch ? 'Open the lever' : 'Pull the lever', board.state.lampSwitch ? '╱' : '╲')}
     </div>`;
-  if (step === 2) return `<div class="number-console">${keys(board)}${readout('Live signal', board.signal)}</div>`;
+  if (step === 2) return `<div class="key-console">${keys(board, true)}${readout('Live signal', board.signal)}</div>`;
   if (step === 3 || ram === null) {
     return `<div class="number-console jar-console">
       ${keys(board)}${readout('Live signal', board.signal)}

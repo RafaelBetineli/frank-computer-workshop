@@ -1,4 +1,4 @@
-import { adventureScene } from './adventure.js';
+import { adventureScene, switchHint } from './adventure.js';
 import { formatInstruction, SIGNAL, X, Y } from './machine.js';
 import { starterProgram, stageCount } from './board.js';
 import { escapeHTML } from './lab-ui.js';
@@ -303,7 +303,7 @@ function switchesPanel(board) {
     <div class="bench-readouts">${readout('Live signal', board.state.power ? pattern(board.signal) + ' = ' + board.signal : null)}</div>
     <div class="bench-buttons">${switches.map((value, i) => control('bit-' + i,
       'ABC'[i] + ' · ' + t('Switch worth {weight}', { weight: weights[i] }) + ' · ' + value, { pressed: value })).join('')}</div>
-    <small>${t('A and B control the lamp. All three switches make the signal.')}</small>
+    <small>${switchHint(rule)}</small>
     <div class="bench-buttons" role="group" aria-label="${t('Lamp rule')}">${Object.entries(names).map(([key, label]) =>
       control('rule-' + key, t(label), { pressed: rule === key })).join('')}</div>`);
 }
