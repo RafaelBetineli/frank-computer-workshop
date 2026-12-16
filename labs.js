@@ -201,31 +201,58 @@ function readouts(machine, turtle = false) {
     `<p class="bit-table">${t('Accumulator bits: {bits}', { bits: bitString(machine.acc, 8) })}</p>`;
 }
 
+const cpuSteps = {
+  SET: ['The CPU will put {value} in the accumulator.', 'The accumulator changed from {previous} to {acc}.'],
+  ADD: ['The CPU will add {acc} and {value}.', '{previous} + {value} = {acc}. The accumulator holds {acc} and the output still shows {out}.'],
+  STORE: ['The CPU will copy {acc} to slot {value} in RAM.', 'Both the accumulator and RAM[{value}] now hold {acc}.'],
+  OUT: ['The CPU will send {acc} to the output.', 'The output now shows {out}.'],
+  HALT: ['This instruction tells the CPU to stop.', 'The program is over. The CPU worked out the answer before it showed {out} on the output.']
+};
+
+function cpuMessage(machine, previous) {
+  const { current, last, acc, out } = machine;
+  if (!current && !last) return t('The accumulator starts at {acc}. Watch it as you step.', { acc });
+  // The machine stores the next phase. Describe the one the learner just saw.
+  if (machine.phase === 'Decode') {
+    return t('Fetch') + ' · ' + t('The CPU read the instruction on line {line}. The accumulator still holds {acc}.',
+      { line: machine.pc - 1, acc });
+  }
+  const { op, value } = current || last;
+  if (!cpuSteps[op]) return machine.message;
+  const [plan, result] = cpuSteps[op];
+  return t(current ? 'Decode' : 'Execute') + ' · ' + t(current ? plan : result, { acc, previous, value, out });
+}
+
 function arithmeticLab(root, mode) {
   const pixels = mode === 'pixels';
   const countdown = mode === 'branch';
   let second = 3;
   const program = () => countdown ? countdownProgram(second) : arithmeticProgram(2, second, !pixels);
   let machine = new Machine(program());
-  const ui = panel(root, action('step', t('Step instruction'), true) + action('phase', t('Step phase')) +
+  const phaseFirst = mode === 'cpu';
+  const step = action('step', t('Step instruction'), !phaseFirst);
+  const phase = action('phase', t('Step phase'), phaseFirst);
+  const ui = panel(root, (phaseFirst ? phase + step : step + phase) +
     action('reset', t('Reset')) + (pixels || countdown ? action('operand', '') : ''));
-  function update() {
+  function update(previous) {
+    const message = phaseFirst ? cpuMessage(machine, previous) : machine.message;
     ui.stage.innerHTML = `<div class="stage-stack cpu-panel">${section(t('Program memory'), listing(machine))}
       ${readouts(machine)}${pixels ? pixelStrip(machine.out) : ''}
-      <div class="diagram-stack">${processorDrawing(machine, false)}</div>
+      <div class="diagram-stack">${processorDrawing(machine, false, message)}</div>
       <p class="figure-note">${t('Next phase: {phase}', { phase: t(machine.halted ? 'Stopped' : machine.phase) })}</p></div>`;
     ui.get('step').disabled = machine.halted;
     ui.get('phase').disabled = machine.halted;
     if (pixels) ui.label('operand', t(second === 3 ? 'Use 2 + 4' : 'Use 2 + 3'));
     if (countdown) ui.label('operand', t('Starting count: {value}', { value: second }));
-    ui.status(machine.message);
+    ui.status(message);
   }
   bind(root, id => {
+    const previous = machine.acc;
     if (id === 'step') machine.stepInstruction();
     if (id === 'phase') machine.stepPhase();
     if (id === 'operand') second = countdown ? (second + 1) % 5 : second === 3 ? 4 : 3;
     if (id === 'reset' || id === 'operand') machine = new Machine(program());
-    update();
+    update(previous);
   });
   update();
 }
@@ -239,8 +266,8 @@ function turtle(root, mode, draft, previousDrawings) {
   let loadedSource = starter;
   let machine = new Machine(compileTurtle(loadedSource), true);
   let timer = null;
-  const ui = panel(root, action('command', t('Step command'), true) +
-    (inspect ? action('step', t('Step instruction')) : '') + action('run', t('Run')) + action('reset', t('Reset')) +
+  const ui = panel(root, (inspect ? action('step', t('Step instruction'), true) : '') +
+    action('command', t('Step command'), !inspect) + action('run', t('Run')) + action('reset', t('Reset')) +
     (inspect ? action('phase', t('Step phase')) : action('compare', t('Compare drawings'))),
   `<div class="stage-stack">
     <div class="console">
@@ -333,7 +360,7 @@ function turtle(root, mode, draft, previousDrawings) {
         loadedSource = editor.value;
         machine = new Machine(compiled, true);
         editor.removeAttribute('aria-invalid');
-        update(t('Program loaded. Choose Step command or Run.'));
+        update(t(inspect ? 'Program loaded. Try Step instruction.' : 'Program loaded. Choose Step command or Run.'));
       } catch (error) {
         editor.setAttribute('aria-invalid', 'true');
         update(error.message + ' ' + t('The previous program is still loaded.'));

@@ -6,7 +6,6 @@ import { mountWorkbench, parts } from './workbench.js';
 
 const trail = document.querySelector('#trail');
 const lesson = document.querySelector('#lesson');
-const challenge = document.querySelector('#challenge');
 const guide = document.querySelector('#guide');
 const guideContent = document.querySelector('#guide-content');
 const build = document.querySelector('#build');
@@ -155,15 +154,25 @@ function renderLesson(entry) {
   const lab = labs[item.id];
   const part = parts.find(entryPart => entryPart.labs.includes(item.id));
   lesson.innerHTML = `
-    <a class="back-to-build" href="#build">← ${t('Back to your machine')}</a>
-    <p class="eyebrow lesson-step">${t('Lesson {now} / {total}', { now: String(index + 1).padStart(2, '0'), total: lessons.length })}</p>
-    <h2 id="lesson-title">${item.title}</h2>
-    <div class="mission">
-      <svg viewBox="0 0 80 80" aria-hidden="true"><use href="./assets/crew.svg#${item.character.toLowerCase()}"/></svg>
-      <div><span class="mission-speaker">${t(speakers[item.character])}</span>
-      <p class="mission-quote">“${item.quote}”</p></div>
-    </div>
-    <p class="lesson-intro">${item.intro}</p>
+    <header>
+      <a class="back-to-build" href="#build">← ${t('Back to your machine')}</a>
+      <p class="eyebrow lesson-step">${t('Lesson {now} / {total}', { now: String(index + 1).padStart(2, '0'), total: lessons.length })}</p>
+      <h2 id="lesson-title">${item.title}</h2>
+      <div class="mission">
+        <svg viewBox="0 0 80 80" aria-hidden="true"><use href="./assets/crew.svg#${item.character.toLowerCase()}"/></svg>
+        <div><span class="mission-speaker">${t(speakers[item.character])}</span>
+        <p class="mission-quote">“${item.quote}”</p></div>
+      </div>
+      <p class="lesson-intro">${item.intro}</p>
+    </header>
+    <aside id="challenge" class="challenge" aria-label="${t('Lesson challenge')}">
+      <div class="challenge-icon" aria-hidden="true">✦</div>
+      <p class="eyebrow">${t('A lab to help with your build')}</p>
+      <h2>${t('Try this')}</h2>
+      <p>${item.challenge}</p>
+      <details><summary>${t('Show a hint')}</summary><p>${item.hint}</p></details>
+      <a class="bench-lab-return" href="#build">${t(part.name)} →</a>
+    </aside>
     <section class="lab${lab.controlsFirst ? ' controls-first' : ''}" aria-labelledby="lab-title">
       <div class="lab-head"><span class="dot" aria-hidden="true"></span><h3 id="lab-title">${t(lab.title)}</h3></div>
       ${lab.controlsFirst ? controls : ''}
@@ -175,13 +184,6 @@ function renderLesson(entry) {
       <div>${previous ? `<a class="button" href="#${previous.id}">← ${t('Previous')}</a>` : ''}
       ${next ? `<a class="button" href="#${next.id}">${t('Next lesson')} →</a>` : ''}</div>
     </nav>`;
-  challenge.innerHTML = `
-    <div class="challenge-icon" aria-hidden="true">✦</div>
-    <p class="eyebrow">${t('A lab to help with your build')}</p>
-    <h2>${t('Try this')}</h2>
-    <p>${item.challenge}</p>
-    <details><summary>${t('Show a hint')}</summary><p>${item.hint}</p></details>
-    <a class="bench-lab-return" href="#build">${t(part.name)} →</a>`;
   cleanup = lab.mount(lesson.querySelector('.lab'), drafts.get(item.id), previousDrawings);
   const mark = lesson.querySelector('#mark-complete');
   const updateMark = () => {
