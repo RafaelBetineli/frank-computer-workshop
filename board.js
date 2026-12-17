@@ -5,9 +5,12 @@ const storageKey = 'computer-workshop:board-v1';
 export const stageCount = 5;
 export const rules = ['both', 'either', 'dark'];
 
-export function starterProgram() {
-  return words().forward + ' ' + words().signal + '\n' + words().right + ' 90\n' + words().forward + ' 2';
+export function starterProgram(language) {
+  const { forward, signal, right } = words(language);
+  return `${forward} ${signal}\n${right} 90\n${forward} 2`;
 }
+
+const starterTrails = new Set([starterProgram('en'), starterProgram('pt-BR')]);
 
 function fresh() {
   return {
@@ -57,6 +60,9 @@ function numberProgram() {
 }
 
 export class Board {
+  // Keep the guide across language changes, outside the saved machine state.
+  trial = null;
+
   constructor(storage) {
     this.storage = storage;
     this.state = read(storage);
@@ -87,6 +93,17 @@ export class Board {
     return this.state.installed - Number(this.unplugged);
   }
 
+  get trailComplete() {
+    const drawing = this.drawing;
+    // HALT ends the program without moving Tico or marking another star.
+    return Boolean(drawing && (drawing.halted || drawing.program[drawing.pc]?.op === 'HALT'));
+  }
+
+  get starterTrail() {
+    // A saved program can be in either language, even after a language change.
+    return starterTrails.has(this.state.drawProgram) && (!this.trial || this.trial.starter);
+  }
+
   get signal() {
     return this.state.switches.reduce((value, bit) => value * 2 + bit, 0);
   }
@@ -104,6 +121,7 @@ export class Board {
 
   restart() {
     this.state = fresh();
+    this.trial = null;
     this.viewStage = 1;
     this.unplugged = false;
     this.cpu = this.drawing = null;

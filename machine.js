@@ -1,6 +1,7 @@
 import { t, words } from './i18n.js';
 
 export const GRID = 13;
+export const TURTLE_START = 4 * GRID + 4;
 export const X = 0;
 export const Y = 1;
 export const HEADING = 2;
@@ -26,9 +27,9 @@ export class Machine {
     this.last = null;
     this.message = t('Ready to fetch the first instruction.');
     if (turtle) {
-      this.ram[X] = 4;
-      this.ram[Y] = 4;
-      this.pixels[4 * GRID + 4] = 1;
+      this.ram[X] = TURTLE_START % GRID;
+      this.ram[Y] = Math.floor(TURTLE_START / GRID);
+      this.pixels[TURTLE_START] = 1;
     }
   }
 
@@ -182,12 +183,12 @@ export function compileTurtle(source) {
         const fromSignal = ['SIGNAL', 'SINAL'].includes(tokens[cursor]?.value);
         if (fromSignal) cursor++;
         const count = fromSignal ? null : readNumber(command, 30);
-        commands.push({ ...command, kind: 'move', count });
+        commands.push({ ...command, kind: 'move', count, argument: count ?? tokens[cursor - 1].value });
       } else if (['RIGHT', 'RT', 'LEFT', 'LT', 'DIREITA', 'ESQUERDA'].includes(command.value)) {
         const angle = readNumber(command, 360);
         if (angle % 90) throw new Error(t('Line {line} needs a turn in multiples of 90 degrees.', { line: command.line }));
         const sign = ['LEFT', 'LT', 'ESQUERDA'].includes(command.value) ? -1 : 1;
-        commands.push({ ...command, kind: 'turn', count: modulo(sign * angle / 90, 4) });
+        commands.push({ ...command, kind: 'turn', count: modulo(sign * angle / 90, 4), argument: angle });
       } else if (['REPEAT', 'REPITA'].includes(command.value)) {
         const count = readNumber(command, 20);
         if (depth === 6) throw new Error(t('Use at most six nested repeat commands.'));
@@ -214,6 +215,7 @@ export function compileTurtle(source) {
         continue;
       }
       group++;
+      const start = program.length;
       const add = (op, value) => program.push(instruction(op, value, command.line, group));
       if (command.kind === 'turn') {
         add('LOAD', HEADING);
@@ -245,6 +247,8 @@ export function compileTurtle(source) {
           for (let i = 0; i < command.count; i++) moveOneCell();
         }
       }
+      // Keep the original command with its first instruction, including each repeat.
+      if (program.length > start) program[start].command = command.value + ' ' + command.argument;
     }
   }
   emit(commands);

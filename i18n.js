@@ -318,7 +318,7 @@ Fit the battery and lamp. Turn on the power, then close the lamp switch to see t
 Fit the switch board where the lamp switch used to decide. Try a rule and find one input that turns the lamp on and one that keeps it off.|Encaixe o painel no controle da lâmpada. Experimente uma regra e encontre uma combinação que acenda a lâmpada e outra que a deixe apagada.
 Fit the memory drawer. Capture the current signal, then change the switches. Watch the number in RAM stay put.|Encaixe a gaveta de memória. Capture o sinal atual e mude os interruptores. Veja o número na RAM ficar no lugar.
 Fit the CPU. Load the number from RAM and tap the clock until the CPU reads it, adds one, and sends it to the display.|Encaixe a CPU. Pegue o número da RAM e dê pulsos no relógio até a CPU ler o número, somar um e mandar o resultado à tela.
-Fit the drawing screen. Load the program and step the first command. The number your CPU sent tells Tico how far to go.|Encaixe a tela de desenho. Carregue o programa e execute o primeiro comando. O número que a CPU enviou diz até onde Tico avança.
+Light the way for the ferry. Run the starter program twice with different signals. Where does Tico turn each time? How far does he go after the turn?|Ilumine o caminho da balsa. Rode o programa inicial com dois sinais diferentes. Onde o Tico vira em cada desenho? Quantas casas ele anda depois de virar?
 Our lamp can shine! What else could decide when to light it?|Nossa lâmpada acendeu! O que mais poderia decidir quando acendê-la?
 I can make the lamp obey a rule. Can we keep a copy of the signal before I touch another switch?|Posso fazer a lâmpada seguir uma regra. Dá para guardar uma cópia do sinal antes que eu mexa em outro interruptor?
 The number stayed put when the switches moved. Now we can give that number to the CPU.|O número ficou no lugar quando os interruptores mudaram. Agora podemos entregar esse número à CPU.
@@ -392,6 +392,26 @@ Teach the Glowbox a spell|Ensine um feitiço à Caixa-Luz
 Bottle a signal|Guarde um sinal no frasco
 Wake the clockwork|Acorde a engrenagem
 Draw a trail of starlight|Desenhe um rastro de estrelas
+Move the turn|Mude a curva de lugar
+I turned sooner!|Virei mais cedo!
+I turned later!|Virei mais tarde!
+☆ Before|☆ Antes
+★ Now|★ Agora
+Steps before the turn: {signal}. Steps after: 2.|Casas antes da curva: {signal}. Casas depois: 2.
+My signal is {signal}. Count the stars from the green circle to my turn!|Recebi o sinal {signal}. Vou sair do círculo verde. Conte as estrelas até a curva!
+The first command used my signal. Tap “Send Tico” to turn right.|O primeiro comando usou o sinal. Toque em “Mande o Tico” para eu virar à direita.
+I turned without moving forward. Look at the 2 in the last command and tap “Send Tico”.|Virei sem sair do lugar. Veja o 2 no último comando e toque em “Mande o Tico”.
+Can you make me turn in a different spot? Change the signal and keep the same program.|Consegue me fazer virar em outro lugar? Troque o sinal sem mexer no programa.
+The outlines show my old path. With {now} instead of {old}, will I turn sooner or later?|As estrelas vazadas mostram meu caminho anterior. Com o sinal {now} no lugar do {old}, vou virar antes ou depois?
+Here’s my new corner! Tap “Send Tico” to turn right.|Minha curva agora é aqui! Toque em “Mande o Tico” para eu virar à direita.
+Look at the last command. How many steps will I take after the turn?|Olhe o último comando. Quantas casas vou andar depois da curva?
+Now compare the trails. Did the part after the turn change too?|Compare os rastros. O trecho depois da curva também mudou de tamanho?
+The first command uses the signal. The last one says 2, so I took 2 steps both times!|O primeiro comando usa o sinal. No último está escrito 2. Por isso andei 2 casas nas duas vezes!
+Tico’s program|Programa do Tico
+Edit|Editar
+Up next|A seguir
+Just ran|Feito
+In progress|Em curso
 Instruction just run: {instruction}|Instrução executada agora: {instruction}
 The last ferry|A última balsa
 Glowbox|Caixa-Luz
@@ -410,7 +430,30 @@ Feed the clockwork|Alimente a engrenagem
 Read|Ler
 Add one|Somar um
 Send|Enviar
-Trail length|Tamanho do rastro
+Signal received by Tico|Sinal recebido por Tico
+Available signal|Sinal disponível
+Try another signal|Experimentar outro sinal
+I’m still drawing! Tap “Send Tico” to finish my trail.|Ainda estou desenhando! Toque em “Mande o Tico” para completar meu rastro.
+Leave guide|Sair da orientação
+End comparison|Encerrar comparação
+☆ Previous signal|☆ Sinal anterior
+★ Signal received by Tico|★ Sinal recebido por Tico
+Compare trails|Comparar rastros
+Last time we used {before}. Flip a key to make a different number.|Da outra vez usamos {before}. Mude uma chave para formar outro número.
+Last time we used {before}. Tap the jar to catch {now}, or try another key.|Antes usamos {before}. Toque no frasco para guardar o {now} ou mude outra chave.
+The jar holds {ram}. Feed the clockwork.|O frasco guardou o {ram}. Agora alimente a engrenagem.
+Tap the gear to read the number in the jar.|Toque na engrenagem para ler o número do frasco.
+What is {ram} plus one? Tap the gear to find out.|Quanto é {ram} mais um? Toque na engrenagem para conferir.
+We got {sum}! Tap the gear to send it.|Deu {sum}! Toque na engrenagem para enviar.
+I still have {old}. Load the trail to give me {now}.|Ainda estou com o {old}. Carregue o rastro para me passar o {now}.
+Last time I got {old}. Now I got {now}. Will I go farther this time?|Antes recebi {old}. Agora recebi {now}. Será que vou andar mais ou menos casas?
+Time to turn! Watch where I point when you tap Send Tico.|Hora de virar! Toque em “Mande o Tico” e veja para onde vou apontar.
+I turned! Will the new signal change this stretch too?|Virei! Será que o novo sinal muda este trecho também?
+I got {signal}! Tap Send Tico to try the first command.|Recebi o {signal}! Toque em “Mande o Tico” para testar o primeiro comando.
+I got {signal}, but this program does not use it. Tap Send Tico to see.|Recebi o {signal}, mas este programa não usa o sinal. Toque em “Mande o Tico” para ver.
+What will my next command do? Tap Send Tico to find out.|O que será que vou fazer agora? Toque em “Mande o Tico” para descobrir.
+Ready! Tap Compare trails to see my previous drawing too.|Pronto! Toque em “Comparar rastros” para ver meu desenho anterior também.
+Compare the two trails. What changed? What stayed the same?|Compare os dois rastros. O que mudou? O que ficou igual?
 Send Tico|Mande o Tico
 Load the trail|Carregue o rastro
 Edit Tico’s program|Edite o programa do Tico
@@ -422,7 +465,7 @@ I brought a moon jar. Catch the signal, then wiggle a key. Will the number stay 
 It stayed! Now the machine can use that number even if we touch the keys.|Ficou! Agora a máquina pode usar esse número mesmo se mexermos nas chaves.
 I’ve wound the clockwork. Give it the number from the jar and tap the gear, one beat at a time.|Dei corda na engrenagem. Dê a ela o número do frasco e toque uma vez de cada vez.
 The clockwork sent a new number. Tico can use it to lay a trail!|A engrenagem enviou um número novo. Tico pode usá-lo para traçar um caminho!
-I’ll lay stars where you tell me to go. Let’s send my first command and see where the trail leads.|Vou desenhar estrelas por onde você mandar. Execute meu primeiro comando e veja onde o rastro vai dar.
+The ferry needs a path of stars. Fit the screen so I can draw it!|A balsa precisa de um caminho de estrelas. Encaixe a tela para eu desenhar!
 Look! The ferry can see our stars. What if you send me a different number?|Olha! A balsa já consegue ver nossas estrelas. E se você me mandar um número diferente?
 I pulled out the last part. See what our machine can still do?|Tirei a última peça. Veja o que nossa máquina ainda consegue fazer.
 Sparkstone’s in! Press it to wake the machine.|A pedra de faísca entrou! Aperte para acordar a máquina.
@@ -435,7 +478,7 @@ Tap the gear. Watch the number as it gets read, changed, and sent.|Toque na engr
 Copy the number from the jar into the clockwork.|Copie o número do frasco para a engrenagem.
 Our lights went out! Fill the jar, then run the clockwork again.|Nossas luzes apagaram! Encha o frasco e ligue a engrenagem de novo.
 Send Tico forward. Count the stars behind him!|Mande Tico avançar. Conte as estrelas atrás dele!
-Load the trail. It will use the number the clockwork sent.|Carregue o rastro. Ele vai usar o número que a engrenagem enviou.
+Let’s light the way for the ferry! Load the trail to give me the number {signal} from the clockwork.|Vamos iluminar o caminho da balsa! Carregue o rastro para eu receber o número {signal} da engrenagem.
 Start a fresh adventure|Começar outra aventura
 Start over? This clears the Glowbox, its program, lesson drafts, and completed lessons on this device.|Recomeçar? Isso apaga a Caixa-Luz, seu programa, os rascunhos e as lições concluídas neste dispositivo.
 Close the Glowbox|Fechar a Caixa-Luz
@@ -450,7 +493,7 @@ const commands = {
 let currentLanguage = 'en';
 
 export const getLanguage = () => currentLanguage;
-export const words = () => commands[currentLanguage];
+export const words = (language = currentLanguage) => commands[language];
 
 export function setLanguage(language) {
   currentLanguage = language === 'pt-BR' ? 'pt-BR' : 'en';
