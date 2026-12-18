@@ -131,6 +131,10 @@ summary { cursor: pointer; font-size: 13px; font-weight: 750; }
 .listing li.last-instruction { color: #abf1d2; }
 .listing .address { color: #cab7e5; min-width: 2ch; }
 .console { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.inspector-board { order: -1; display: grid; align-content: start; gap: 8px; }
+.cell-counts { display: grid; grid-template-columns: 3fr 2fr; gap: 5px; }
+.cell-counts .tile { padding: 5px; min-width: 0; }
+.cell-counts .tile strong { font-size: 14px; }
 .console label { display: block; margin-bottom: 4px; }
 .console textarea { display: block; width: 100%; min-height: 155px; resize: vertical; border: 2px solid #cbb8e3; border-radius: 9px; padding: 8px 9px; background: #fffdfb; color: #30203f; font: 13px/1.6 var(--mono); }
 .console .button { margin-top: 8px; }

@@ -1,5 +1,5 @@
 import { adderDrawing, circuitDrawing, parcelDrawing, processorDrawing, turtleDrawing } from './drawings.js';
-import { Machine, arithmeticProgram, countdownProgram, compileTurtle, formatInstruction } from './machine.js';
+import { Machine, X, Y, HEADING, arithmeticProgram, countdownProgram, compileTurtle, formatInstruction } from './machine.js';
 
 import { escapeHTML, section, tiles, tile, action, panel, bind } from './lab-ui.js';
 import { t, words } from './i18n.js';
@@ -239,8 +239,8 @@ function turtle(root, mode, draft, previousDrawings) {
   let loadedSource = starter;
   let machine = new Machine(compileTurtle(loadedSource), true);
   let timer = null;
-  const ui = panel(root, action('command', t('Step command'), true) +
-    (inspect ? action('step', t('Step instruction')) : '') + action('run', t('Run')) + action('reset', t('Reset')) +
+  const ui = panel(root, (inspect ? action('step', t('Step instruction'), true) : '') +
+    action('command', t('Step command'), !inspect) + action('run', t('Run')) + action('reset', t('Reset')) +
     (inspect ? action('phase', t('Step phase')) : action('compare', t('Compare drawings'))),
   `<div class="stage-stack">
     <div class="console">
@@ -250,7 +250,7 @@ function turtle(root, mode, draft, previousDrawings) {
         <p id="code-help" class="turtle-help">${t(mode === 'turtle' ? 'FORWARD 1–30 · RIGHT or LEFT 90' : 'FORWARD 1–30 · RIGHT or LEFT 90 · REPEAT 4 [ … ]')}</p>
         <ol class="source-view" aria-label="${t('Loaded source')}"></ol>
       </div>
-      <div class="turtle-screen"></div>
+      ${inspect ? '<div class="inspector-board"><div class="turtle-screen"></div><div class="cell-counts"></div></div>' : '<div class="turtle-screen"></div>'}
     </div>
     ${inspect ? '<div class="cpu-panel"></div>' : '<div class="position"></div>'}
   </div>`);
@@ -285,6 +285,37 @@ function turtle(root, mode, draft, previousDrawings) {
     clearInterval(timer);
     timer = null;
   }
+  let prior;
+  function explainStep(painted) {
+    const { op, value } = machine.last;
+    const { ram, acc } = machine;
+    if (op === 'PLOT') {
+      return painted === prior.painted ? t('This cell was already painted.')
+        : t('The screen painted Tico’s square. He stayed in column {x}, row {y}.', { x: ram[X], y: ram[Y] });
+    }
+    if (op === 'DX' || op === 'DY') {
+      const column = op === 'DX';
+      const old = ram[column ? X : Y];
+      if (old === acc) return t(column ? 'Tico is moving up or down, so the column stays at {n}.' : 'Tico is moving sideways, so the row stays at {n}.', { n: acc });
+      return t(column ? 'The CPU worked out the next column, {n}. Tico is still in column {old}.'
+        : 'The CPU worked out the next row, {n}. Tico is still in row {old}.', { old, n: acc });
+    }
+    if (op !== 'LOAD' && op !== 'STORE') return;
+    if (value === HEADING) {
+      const heading = t(['East', 'South', 'West', 'North'][ram[HEADING]]);
+      return t(op === 'LOAD' ? 'Tico is facing {heading}.' : 'Tico turned to face {heading} without changing squares.', { heading });
+    }
+    if (value !== X && value !== Y) return;
+    const column = value === X;
+    const old = column ? prior.x : prior.y;
+    if (op === 'LOAD') return t(column ? 'The CPU reads Tico’s column from RAM[0]. He’s in column {n}.'
+      : 'The CPU reads Tico’s row from RAM[1]. He’s in row {n}.', { n: acc });
+    if (old === acc) return t(column ? 'The CPU saved {n} in RAM[0] again. Tico stayed in the same column.'
+      : 'The CPU saved {n} in RAM[1] again. Tico stayed in the same row.', { n: acc });
+    return t(column ? 'The CPU saved {n} in RAM[0]. Tico moved from column {old} to column {n}. Is his new square painted yet?'
+      : 'The CPU saved {n} in RAM[1]. Tico moved from row {old} to row {n}. Is his new square painted yet?', { old, n: acc });
+  }
+
   function update(message) {
     const source = (machine.current || machine.last)?.source;
     const lines = loadedSource.split('\n');
@@ -296,6 +327,16 @@ function turtle(root, mode, draft, previousDrawings) {
     }).join('');
     drawScreen();
     if (inspect) {
+      const position = t('Column {x}, row {y}', { x: machine.ram[0], y: machine.ram[1] });
+      const painted = machine.pixels.reduce((sum, bit) => sum + bit, 0);
+      const sameRun = prior?.machine === machine;
+      ui.stage.querySelector('.cell-counts').innerHTML =
+        tile(t('Stored position'), position, sameRun && prior.position !== position) +
+        tile(t('Painted cells'), painted, sameRun && prior.painted !== painted);
+      if (!message && sameRun && machine.phase === 'Fetch' && machine.last) {
+        message = explainStep(painted);
+      }
+      prior = { machine, position, painted, x: machine.ram[X], y: machine.ram[Y] };
       ui.stage.querySelector('.cpu-panel').innerHTML = section(t('Program memory'), listing(machine)) +
         readouts(machine, true) + `<div class="diagram-stack">${processorDrawing(machine, true)}</div>
         <p class="figure-note">${t('Next phase: {phase}', { phase: t(machine.halted ? 'Stopped' : machine.phase) })}</p>`;
@@ -333,7 +374,7 @@ function turtle(root, mode, draft, previousDrawings) {
         loadedSource = editor.value;
         machine = new Machine(compiled, true);
         editor.removeAttribute('aria-invalid');
-        update(t('Program loaded. Choose Step command or Run.'));
+        update(t(inspect ? 'Program loaded. Try Step instruction.' : 'Program loaded. Choose Step command or Run.'));
       } catch (error) {
         editor.setAttribute('aria-invalid', 'true');
         update(error.message + ' ' + t('The previous program is still loaded.'));
@@ -362,7 +403,7 @@ function turtle(root, mode, draft, previousDrawings) {
     }
     update();
   });
-  update();
+  update(inspect && !editor.hasAttribute('aria-invalid') ? t('Program loaded. Try Step instruction.') : undefined);
   return stop;
 }
 
