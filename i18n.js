@@ -360,6 +360,7 @@ Both A and B|A e B juntos
 A or B, or both|A ou B, ou ambos
 When A is off|Quando A está desligado
 A and B control the lamp. All three switches make the signal.|A e B controlam a lâmpada. Os três interruptores formam o sinal.
+Only A controls the lamp. All three switches make the signal.|Só A controla a lâmpada. Os três interruptores formam o sinal.
 Capture signal in RAM|Capturar sinal na RAM
 Save RAM to flash|Salvar RAM na memória flash
 Restore flash into RAM|Restaurar da flash para a RAM
@@ -416,8 +417,7 @@ Load the trail|Carregue o rastro
 Edit Tico’s program|Edite o programa do Tico
 The lighthouse went out. The last ferry is still out there! Can you plug in our sparkstone?|O farol apagou. A última balsa ainda está lá fora! Você consegue encaixar nossa pedra de faísca?
 There! One little light. Let’s teach it when to shine.|Pronto! Uma luzinha. Vamos ensinar a ela quando brilhar.
-I found the keys! Could we make the lamp shine only when we turn both?|Achei as chaves! Dá para acender a lâmpada só quando virarmos as duas?
-Two keys, one light. Can we bottle the signal they made?|Duas chaves, uma luz. Será que dá para guardar o sinal que elas fizeram?
+I found three keys! Which ones control the lamp?|Achei três chaves! Quais controlam a lâmpada?
 I brought a moon jar. Catch the signal, then wiggle a key. Will the number stay inside?|Trouxe um frasco lunar. Capture o sinal e mexa numa chave. Será que o número fica lá dentro?
 It stayed! Now the machine can use that number even if we touch the keys.|Ficou! Agora a máquina pode usar esse número mesmo se mexermos nas chaves.
 I’ve wound the clockwork. Give it the number from the jar and tap the gear, one beat at a time.|Dei corda na engrenagem. Dê a ela o número do frasco e toque uma vez de cada vez.
@@ -427,7 +427,14 @@ Look! The ferry can see our stars. What if you send me a different number?|Olha!
 I pulled out the last part. See what our machine can still do?|Tirei a última peça. Veja o que nossa máquina ainda consegue fazer.
 Sparkstone’s in! Press it to wake the machine.|A pedra de faísca entrou! Aperte para acordar a máquina.
 Now pull the little lever. Can you bring the lighthouse back?|Agora puxe a alavanquinha. Você consegue reacender o farol?
-Try one key first. What changes when you turn on the other one?|Experimente uma chave primeiro. O que muda quando você liga a outra?
+Try A and B. Is one enough to light the lamp?|Experimente A e B. Uma só já acende a lâmpada?
+{key} is on. What if you turn on {other} too?|A chave {key} está ligada. E se você ligar {other} também?
+Can you light the lamp with just A or just B?|Dá para acender a lâmpada só com A ou só com B?
+Turn off both A and B. What happens to the light?|Desligue A e B. O que acontece com a luz?
+What happens if you turn A off?|O que acontece se você desligar A?
+The lamp is on. Try turning A on.|A luz está acesa. Experimente ligar A.
+The lamp is on! Try C. What changes?|A luz está acesa! Mexa em C. O que muda?
+The number changed, but the light stayed on! Shall we save the signal?|O número mudou e a luz continuou acesa! Vamos guardar o sinal?
 Tap the jar to catch the number you see.|Toque no frasco para capturar o número que você está vendo.
 Now try a different key. The number in the jar should stay put.|Agora mexa em outra chave. O número dentro do frasco deve ficar onde está.
 We need a number in the jar first. Catch one with the keys.|Primeiro precisamos de um número no frasco. Capture um com as chaves.
