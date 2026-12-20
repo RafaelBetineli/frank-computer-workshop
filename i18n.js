@@ -182,6 +182,23 @@ Left turn|Virar à esquerda
 FORWARD 1–30 · RIGHT or LEFT 90|AVANCE 1–30 · DIREITA ou ESQUERDA 90
 FORWARD 1–30 · RIGHT or LEFT 90 · REPEAT 4 [ … ]|AVANCE 1–30 · DIREITA ou ESQUERDA 90 · REPITA 4 [ … ]
 Column|Coluna
+Stored position|Posição na RAM
+Painted cells|Casas pintadas
+Column {x}, row {y}|Coluna {x}, linha {y}
+This cell was already painted.|Esta casa já estava pintada.
+The CPU reads Tico’s column from RAM[0]. He’s in column {n}.|A CPU lê a coluna de Tico na RAM[0]. Ele está na coluna {n}.
+The CPU reads Tico’s row from RAM[1]. He’s in row {n}.|A CPU lê a linha de Tico na RAM[1]. Ele está na linha {n}.
+The CPU worked out the next column, {n}. Tico is still in column {old}.|A CPU calculou que a próxima coluna é a {n}. Tico ainda está na coluna {old}.
+The CPU worked out the next row, {n}. Tico is still in row {old}.|A CPU calculou que a próxima linha é a {n}. Tico ainda está na linha {old}.
+Tico is moving up or down, so the column stays at {n}.|O passo é na vertical. A coluna continua sendo a {n}.
+Tico is moving sideways, so the row stays at {n}.|O passo é para o lado. A linha continua sendo a {n}.
+The CPU saved {n} in RAM[0]. Tico moved from column {old} to column {n}. Is his new square painted yet?|A CPU guardou {n} na RAM[0]. Tico passou da coluna {old} para a {n}. A nova casa já está pintada?
+The CPU saved {n} in RAM[1]. Tico moved from row {old} to row {n}. Is his new square painted yet?|A CPU guardou {n} na RAM[1]. Tico passou da linha {old} para a {n}. A nova casa já está pintada?
+The CPU saved {n} in RAM[0] again. Tico stayed in the same column.|A CPU guardou {n} de novo na RAM[0]. Tico ficou na mesma coluna.
+The CPU saved {n} in RAM[1] again. Tico stayed in the same row.|A CPU guardou {n} de novo na RAM[1]. Tico ficou na mesma linha.
+The screen painted Tico’s square. He stayed in column {x}, row {y}.|A tela pintou a casa de Tico. Ele continuou na coluna {x}, linha {y}.
+Tico is facing {heading}.|Tico está olhando para o {heading}.
+Tico turned to face {heading} without changing squares.|Tico virou para o {heading} sem sair da casa.
 Row|Linha
 Facing|Direção
 Program edited. Press Load program to use your changes.|Programa editado. Use Carregar programa para aplicar as mudanças.
