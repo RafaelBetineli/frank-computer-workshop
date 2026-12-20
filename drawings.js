@@ -1,5 +1,5 @@
 import { t } from './i18n.js';
-import { GRID, X, Y, HEADING } from './machine.js';
+import { GRID, X, Y, HEADING, TURTLE_START } from './machine.js';
 
 const diagram = (name, contents, height = 190) =>
   `<svg viewBox="0 0 530 ${height}" role="img" aria-label="${name}" xmlns="http://www.w3.org/2000/svg">${contents}</svg>`;
@@ -104,8 +104,14 @@ export function turtleDrawing(machine, marker = null, starlight = false, previou
     const x = index % GRID;
     const y = Math.floor(index / GRID);
     if (starlight) {
-      return [`<path d="M0-6 1.8-1.8 6 0 1.8 1.8 0 6-1.8 1.8-6 0-1.8-1.8Z"
-        transform="translate(${center(x)} ${center(y)})" fill="#ffe3a2"/>`];
+      if (index === TURTLE_START) {
+        return [`<circle cx="${center(x)}" cy="${center(y)}" r="6" fill="#30234c" stroke="#aee6d0" stroke-width="2.5"/>`];
+      }
+      const star = 'M0-6 1.8-1.8 6 0 1.8 1.8 0 6-1.8 1.8-6 0-1.8-1.8Z';
+      return [`<g transform="translate(${center(x)} ${center(y)})">
+        ${previous?.[index] ? `<path d="${star}" fill="none" stroke="#d7c4ff" stroke-width="1.6"/>` : ''}
+        ${value ? `<path d="${star}" fill="#ffe3a2"/>` : ''}
+      </g>`];
     }
     if (previous?.[index]) {
       return [`<g transform="translate(${center(x)} ${center(y)})">
@@ -132,7 +138,7 @@ export function turtleDrawing(machine, marker = null, starlight = false, previou
     ${marker ? `<rect x="${center(marker.x) - 5}" y="${center(marker.y) - 5}" width="10" height="10" rx="2" fill="#ffd37f" stroke="#412c4b"/>
       <path d="M${center(marker.x)} ${center(marker.y) - 5}v10" stroke="#926335"/>` : ''}
     <g transform="translate(${center(ram[X])} ${center(ram[Y])}) rotate(${90 * ram[HEADING]})">
-      <path d="M-5-6L7 0-5 6l1-6z" fill="#ffb673" stroke="#3d2947" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M-5-6L7 0-5 6l1-6z" ${starlight ? 'transform="translate(10 0) scale(.72)"' : ''} fill="#ffb673" stroke="#3d2947" stroke-width="1.2" stroke-linejoin="round"/>
     </g>
   </svg>`;
 }

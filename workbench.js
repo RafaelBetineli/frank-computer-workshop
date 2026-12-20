@@ -32,7 +32,7 @@ export const parts = [
   },
   {
     name: 'Drawing screen', mission: 'Draw a trail of starlight', character: 'tico',
-    task: 'Fit the drawing screen. Load the program and step the first command. The number your CPU sent tells Tico how far to go.',
+    task: 'Light the way for the ferry. Run the starter program twice with different signals. Where does Tico turn each time? How far does he go after the turn?',
     gain: 'Use the CPU’s number to draw a trail. Change the switches, capture a new number, run the CPU, and draw again.',
     labs: ['route', 'turtle', 'repeat', 'capstone']
   }
@@ -152,7 +152,7 @@ export function mountWorkbench(root, board, lessonLinks, progress) {
       const target = buttons.find(button => visible(button) && Boolean(button.closest('.toolbox')) === fromToolbox) ||
         buttons.find(visible);
       const fallback = root.querySelector('.dialogue-controls .scene-button, .machine-face button:not(:disabled)');
-      (target || fallback)?.focus({ preventScroll: true });
+      (target || fallback)?.focus({ preventScroll: focusAction !== 'try-signal' });
     }
   }
 
@@ -177,7 +177,18 @@ export function mountWorkbench(root, board, lessonLinks, progress) {
     }
     error = '';
     notice = '';
+    if (fromToolbox) board.trial = null;
+    const { trial } = board;
     switch (id) {
+      case 'try-signal':
+        if (!board.trailComplete) return;
+        board.trial = { step: 'keys', signal: board.state.drawInput, pixels: board.drawing.pixels,
+          starter: board.starterTrail };
+        toolbox = false;
+        break;
+      case 'leave-guide':
+        board.trial = null;
+        break;
       case 'restart':
         if (!window.confirm(t('Start over? This clears the Glowbox, its program, lesson drafts, and completed lessons on this device.'))) return;
         board.restart();
@@ -194,22 +205,38 @@ export function mountWorkbench(root, board, lessonLinks, progress) {
       case 'compare': board.compare(); break;
       case 'power': board.flipPower(); break;
       case 'lamp': board.flipLampSwitch(); break;
-      case 'capture': board.capture(); break;
+      case 'capture':
+        board.capture();
+        if (trial) trial.step = 'feed';
+        break;
       case 'flash': board.saveToFlash(); break;
       case 'restore': board.restoreFlash(); break;
-      case 'load-cpu': board.startCPU(); break;
-      case 'clock': board.stepCPU(); break;
-      case 'load-screen':
-        try { board.loadDrawing(root.querySelector('#bench-program').value); } catch (failure) { error = failure.message; }
+      case 'load-cpu':
+        board.startCPU();
+        if (trial) trial.step = 'clock';
         break;
-      case 'screen-command': board.stepDrawing(true); break;
+      case 'clock':
+        board.stepCPU();
+        if (trial && board.cpu?.last?.op === 'OUT') trial.step = 'load';
+        break;
+      case 'load-screen':
+        try {
+          board.loadDrawing(root.querySelector('#bench-program').value);
+          if (trial) trial.step = 'draw';
+        } catch (failure) { error = failure.message; }
+        break;
+      case 'screen-command':
+        board.stepDrawing(true);
+        if (trial && board.drawing.halted) trial.step = 'compare';
+        break;
       case 'screen-instruction': board.stepDrawing(); break;
       default:
         if (id.startsWith('bit-')) board.flipBit(Number(id.at(-1)));
         else if (id.startsWith('rule-')) board.setRule(id.slice(5));
     }
     if (error) toolbox = true;
-    render(id, fromToolbox);
+    const finishedTrail = !fromToolbox && id === 'screen-command' && board.trailComplete && board.trial?.step !== 'draw';
+    render(finishedTrail || id === 'leave-guide' ? 'try-signal' : id, fromToolbox);
     if (error) focusProgram();
   }
 
@@ -248,7 +275,13 @@ export function mountWorkbench(root, board, lessonLinks, progress) {
   }
 
   function onKeyDown(event) {
-    if (event.key !== 'Escape' || !toolbox || document.querySelector('dialog[open]')) return;
+    if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+    if (!toolbox && board.trial) {
+      board.trial = null;
+      render('try-signal');
+      return;
+    }
+    if (!toolbox) return;
     toolbox = false;
     render('toolbox');
   }
