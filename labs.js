@@ -316,7 +316,7 @@ function turtle(root, mode, draft, previousDrawings) {
       : 'The CPU saved {n} in RAM[1]. Tico moved from row {old} to row {n}. Is his new square painted yet?', { old, n: acc });
   }
 
-  function update(message) {
+  function update(message, singleInstruction = false) {
     const source = (machine.current || machine.last)?.source;
     const lines = loadedSource.split('\n');
     const start = Math.max(0, Math.min((source ?? 1) - 2, lines.length - 4));
@@ -333,7 +333,7 @@ function turtle(root, mode, draft, previousDrawings) {
       ui.stage.querySelector('.cell-counts').innerHTML =
         tile(t('Stored position'), position, sameRun && prior.position !== position) +
         tile(t('Painted cells'), painted, sameRun && prior.painted !== painted);
-      if (!message && sameRun && machine.phase === 'Fetch' && machine.last) {
+      if (!message && singleInstruction && sameRun && machine.phase === 'Fetch' && machine.last) {
         message = explainStep(painted);
       }
       prior = { machine, position, painted, x: machine.ram[X], y: machine.ram[Y] };
@@ -401,7 +401,7 @@ function turtle(root, mode, draft, previousDrawings) {
         update();
       }, 260);
     }
-    update();
+    update(undefined, id === 'step' || id === 'phase');
   });
   update(inspect && !editor.hasAttribute('aria-invalid') ? t('Program loaded. Try Step instruction.') : undefined);
   return stop;
