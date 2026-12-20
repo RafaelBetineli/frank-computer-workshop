@@ -114,7 +114,7 @@ function trialDialogue(board) {
   if (board.starterTrail) {
     if (board.trailComplete) return t('Now compare the trails. Did the part after the turn change too?');
     if (!drawing.last) return t('The outlines show my old path. With {now} instead of {old}, will I turn sooner or later?', { old: signal, now: drawInput });
-    if (next.value === HEADING) return t('Here’s my new corner! Tap “Send Tico” to turn right.');
+    if (next.op === 'LOAD' && next.value === HEADING) return t('Here’s my new corner! Tap “Send Tico” to turn right.');
     return t('Look at the last command. How many steps will I take after the turn?');
   }
   if (board.trailComplete) return t('Ready! Tap Compare trails to see my previous drawing too.');
@@ -146,9 +146,10 @@ function harborTrail(pixels) {
 function sceneDialogue(board, step, completed, fitted, arrived) {
   const { power, ram, output } = board.state;
   if (board.trial) return trialDialogue(board);
-  if (arrived && board.starterTrail) {
+  const next = board.drawing?.program[board.drawing.pc];
+  if (arrived && board.starterTrail && (board.trailComplete || next?.group > 1)) {
     if (board.trailComplete) return t('Can you make me turn in a different spot? Change the signal and keep the same program.');
-    return t(board.drawing.program[board.drawing.pc].value === HEADING
+    return t(next.group === 2
       ? 'The first command used my signal. Tap “Send Tico” to turn right.'
       : 'I turned without moving forward. Look at the 2 in the last command and tap “Send Tico”.');
   }

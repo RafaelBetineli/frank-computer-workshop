@@ -82,3 +82,39 @@ test('the ferry can arrive early, but both trails include the turn and final two
   assert.equal(board.state.installed, 5);
   assert.equal(board.state.drawProgram, starterProgram());
 });
+
+test('stepping by single CPU instruction does not report a turn while the first move is still in progress', () => {
+  const board = new Board();
+  board.attach(); board.flipPower(); board.flipLampSwitch();
+  board.attach(); board.flipBit(0); board.flipBit(1);
+  board.attach(); board.capture(); board.flipBit(0);
+  board.attach(); board.startCPU();
+  for (let i = 0; i < 3; i++) board.stepCPU();
+  board.attach();
+  board.viewStage = 5;
+  board.loadDrawing(starterProgram());
+
+  const handlers = {};
+  const root = {
+    addEventListener(name, fn) { handlers[name] = fn; },
+    contains: () => true,
+    querySelectorAll: () => [],
+    querySelector: () => ({ value: starterProgram(), focus() {}, scrollTop: 0 })
+  };
+  mountWorkbench(root, board, () => '', { any: () => false });
+  const scene = () => root.innerHTML.split('<aside')[0];
+  function pressInstruction() {
+    const button = { dataset: { boardAction: 'screen-instruction' }, closest: sel => sel === '.toolbox' ? {} : null };
+    handlers.click({ target: { closest: () => button } });
+  }
+
+  // 10 instructions complete the first cell plot of FORWARD SIGNAL (LOAD, STORE, JZ, LOAD X, DX, STORE X, LOAD Y, DY, STORE Y, PLOT)
+  for (let i = 0; i < 10; i++) pressInstruction();
+  assert.match(scene(), /data-arrived="true"/);
+  assert.match(scene(), /In progress/);
+  assert.match(scene(), /I’m still drawing! Tap “Send Tico” to finish my trail\./);
+
+  // 3 more instructions reach JMP 2 (value === 2, same numeric value as HEADING) while still in group 1
+  for (let i = 0; i < 3; i++) pressInstruction();
+  assert.match(scene(), /I’m still drawing! Tap “Send Tico” to finish my trail\./);
+});

@@ -217,7 +217,7 @@ export function mountWorkbench(root, board, lessonLinks, progress) {
         break;
       case 'clock':
         board.stepCPU();
-        if (trial && board.cpu.last.op === 'OUT') trial.step = 'load';
+        if (trial && board.cpu?.last?.op === 'OUT') trial.step = 'load';
         break;
       case 'load-screen':
         try {
