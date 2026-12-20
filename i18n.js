@@ -186,9 +186,22 @@ Row|Linha
 Facing|Direção
 Program edited. Press Load program to use your changes.|Programa editado. Use Carregar programa para aplicar as mudanças.
 Program loaded. Choose Step command or Run.|Programa carregado. Escolha Passo de comando ou Rodar.
+Program loaded. Try Step instruction.|Programa carregado. Experimente Passo de instrução.
 The previous program is still loaded.|O programa anterior continua carregado.
 Paused.|Em pausa.
 Ready to fetch the first instruction.|Pronto para buscar a primeira instrução.
+The accumulator starts at {acc}. Watch it as you step.|O acumulador começa em {acc}. Acompanhe esse número a cada toque.
+The CPU read the instruction on line {line}. The accumulator still holds {acc}.|A CPU leu a instrução da linha {line}. O acumulador continua em {acc}.
+The CPU will put {value} in the accumulator.|A CPU vai colocar o número {value} no acumulador.
+The accumulator changed from {previous} to {acc}.|O acumulador passou de {previous} para {acc}.
+The CPU will add {acc} and {value}.|A CPU vai somar {acc} e {value}.
+{previous} + {value} = {acc}. The accumulator holds {acc} and the output still shows {out}.|{previous} + {value} = {acc}. O acumulador já guarda {acc} e a saída ainda mostra {out}.
+The CPU will copy {acc} to slot {value} in RAM.|A CPU vai copiar o número {acc} para a posição {value} da RAM.
+Both the accumulator and RAM[{value}] now hold {acc}.|Agora o número {acc} está no acumulador e na RAM[{value}].
+The CPU will send {acc} to the output.|A CPU vai enviar o número {acc} para a saída.
+The output now shows {out}.|A saída agora mostra {out}.
+This instruction tells the CPU to stop.|Esta instrução pede que a CPU pare.
+The program is over. The CPU worked out the answer before it showed {out} on the output.|O programa terminou. A CPU fez a conta e só depois mostrou {out} na saída.
 Fetched {instruction} from program memory.|Buscou {instruction} na memória de programa.
 Decoded {instruction}. Ready to execute.|Decodificou {instruction}. Pronto para executar.
 Loaded {value} into the accumulator.|Carregou {value} no acumulador.

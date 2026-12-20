@@ -192,7 +192,7 @@ export function adderDrawing(a, b) {
   `);
 }
 
-export function processorDrawing(machine, turtle) {
+export function processorDrawing(machine, turtle, message = machine.message) {
   const active = machine.halted ? null : machine.current ? 'program' : ({
     SET: 'constant', LOAD: 'load', STORE: 'store', ADD: 'math', MOD: 'math',
     DX: 'math', DY: 'math', PLOT: 'plot', OUT: 'out'
@@ -209,7 +209,7 @@ export function processorDrawing(machine, turtle) {
   const block = (x, y, width, label, lit) => `<rect x="${x}" y="${y}" width="${width}" height="46" rx="10"
      fill="${lit ? '#a5e6cf' : '#fff9fc'}" stroke="${lit ? '#328e76' : '#8060a3'}" stroke-width="2.4"/>
      <text class="svg-caption" x="${x + width / 2}" y="${y + 28}" text-anchor="middle">${label}</text>`;
-  return diagram(t('Teaching CPU signal map. {message}', { message: machine.message }), `
+  return diagram(t('Teaching CPU signal map. {message}', { message }), `
     <defs><marker id="signal-arrow" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
       <path d="M0 0l8 4-8 4z" fill="#26765f"/></marker></defs>
     ${Object.entries(links).map(([key, path]) =>
