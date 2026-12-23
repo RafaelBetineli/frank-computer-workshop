@@ -318,6 +318,22 @@ The delivery arrived at the marked square!|A entrega chegou à casa marcada!
 Route finished. Tico missed the marker. Try a different plan.|Caminho concluído. Tico não chegou à marca. Tente outro plano.
 Tico is at column {x}, row {y}.|Tico está na coluna {x}, linha {y}.
 Route added. Can you predict where Tico will end up?|Instrução adicionada. Você consegue prever onde Tico vai parar?
+Choose a move to change.|Escolha um movimento para trocar.
+Change step {number}: {move}|Trocar passo {number}: {move}
+Change only step {number}|Troque só o passo {number}
+Changed move|Movimento trocado
+Choose a different move for step {number}.|Escolha outro movimento para o passo {number}.
+Keep this move|Manter este movimento
+The route stayed the same.|O caminho continuou igual.
+Only one move changed. Walk the route again and compare each step.|Só um movimento mudou. Percorra o caminho de novo e compare cada passo.
+Walk the route again and compare each step.|Percorra o caminho de novo e compare cada passo.
+Compare step {number}|Compare o passo {number}
+Tico reached different squares.|Tico chegou a casas diferentes.
+Same move, different squares.|Mesmo movimento, casas diferentes.
+Same square, different direction.|Mesma casa, direção diferente.
+Same square, same direction.|Mesma casa, mesma direção.
+Tico is at column {x}, row {y}. Facing {heading}.|Tico está na coluna {x}, linha {y}. Olhando para {heading}.
+Tico missed the marker. Change a move or start again.|Tico não chegou à marca. Troque um movimento ou recomece.
 Bit {number}|Bit {number}
 Send to the machine|Enviar para a máquina
 Operation|Operação
