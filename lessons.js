@@ -335,7 +335,7 @@ export const lessons = [
   lesson('branch', 'machine', 'Lumi', 'cpu', [
     'Skip or go back', 'Let the CPU choose its next line',
     'The station sends a short countdown. It keeps going back to the same instruction until the counter reaches zero. Watch the next address to find the loop.',
-    'Set the countdown to three and step it. Find one jump backward and one jump forward.',
+    'Start at three. Before executing IF ZERO, look at the accumulator and predict the next address. Find one jump backward and one forward. Try starting at zero.',
     'The backward jump always goes to 1. The forward jump to STOP happens only when the accumulator is zero.',
     'Number cards for the countdown program. Use a token for the next address and counters for the accumulator.',
     'The unconditional jump assigns the program counter. The conditional jump assigns it only when the accumulator is zero. The countdown decrements before returning to the test.',
@@ -343,7 +343,7 @@ export const lessons = [
   ], [
     'Pule ou volte', 'Deixe a CPU escolher a próxima linha',
     'A estação envia uma contagem regressiva. A máquina volta à mesma instrução até o contador chegar a zero. Observe o próximo endereço para achar a repetição.',
-    'Comece a contagem em três e avance passo a passo. Encontre um salto para trás e um salto para a frente.',
+    'Comece em três. Antes de executar SE ZERO, olhe o acumulador e tente prever o próximo endereço. Encontre um salto para trás e um para a frente. Tente começar em zero.',
     'O salto para trás sempre vai para 1. O salto para PARE só acontece quando o acumulador vale zero.',
     'Numere cartões com o programa da contagem. Use uma ficha para indicar o próximo endereço e contadores para marcar o acumulador.',
     'O salto incondicional altera o contador de programa. O salto condicional faz isso só se o acumulador valer zero. A contagem diminui antes de voltar ao teste.',

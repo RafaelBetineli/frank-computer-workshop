@@ -130,6 +130,10 @@ summary { cursor: pointer; font-size: 13px; font-weight: 750; }
 .listing li.next-instruction { background: #50406d; }
 .listing li.last-instruction { color: #abf1d2; }
 .listing .address { color: #cab7e5; min-width: 2ch; }
+.listing li.branch-origin { box-shadow: inset 3px 0 #abf1d2; }
+.listing li.branch-destination { box-shadow: inset 3px 0 #ffd37f; }
+.listing .branch-label { margin-left: auto; font-weight: 800; font-size: 11px; color: #f4efff; }
+
 .console { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .inspector-board { order: -1; display: grid; align-content: start; gap: 8px; }
 .cell-counts { display: grid; grid-template-columns: 3fr 2fr; gap: 5px; }
