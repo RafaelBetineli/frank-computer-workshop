@@ -78,6 +78,10 @@ Gate {gate}. A is {a}. Output is {result}.|Porta {gate}. A vale {a}. A saída va
 Powered latch feedback. Q is {bit}, and the opposite signal is {opposite}.|Realimentação do latch energizado. Q vale {bit}, e o sinal oposto vale {opposite}.
 NOT Q|NÃO Q
 Turtle at column {x}, row {y}, facing {heading}. Marked cells: {cells}.|Tico na coluna {x}, linha {y}, de frente para {heading}. Casas marcadas: {cells}.
+Current square is painted.|A casa atual está pintada.
+Current square is not painted.|A casa atual não está pintada.
+Current square is marked.|A casa atual está marcada.
+Current square is not marked.|A casa atual não está marcada.
 East|Leste
 South|Sul
 West|Oeste

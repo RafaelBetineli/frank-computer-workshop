@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { turtleDrawing } from '../drawings.js';
 import { setLanguage } from '../i18n.js';
 import { labs } from '../labs.js';
+import { compileTurtle, Machine } from '../machine.js';
 
 function mountCapstone(draft) {
   const buttons = new Map();
@@ -61,7 +63,7 @@ function mountCapstone(draft) {
   const press = id => onClick({ target: { closest: () => ({ dataset: { action: id } }) } });
   const parseTiles = () => [...cellCounts.innerHTML.matchAll(/class="tile (selected|)"[^>]*><small>([^<]+)<\/small><strong>([^<]+)<\/strong>/g)]
     .map(([, sel, label, value]) => ({ label, value, selected: sel === 'selected' }));
-  return { textarea, cellCounts, live, buttons, press, parseTiles, cleanup };
+  return { textarea, screen, cellCounts, live, buttons, press, parseTiles, cleanup };
 }
 
 test('lesson 21 highlights stored position on STORE and painted cells on PLOT separately', () => {
@@ -130,4 +132,46 @@ test('lesson 21 Step command highlights both changed tiles without claiming Tico
   assert.doesNotMatch(ui.live.textContent, /stayed in column 5/);
   assert.equal(ui.live.textContent, 'Wrote a 1 at display pixel (5, 4).');
   ui.cleanup();
+});
+
+test('grid accessible name distinguishes an unpainted vs already painted current square without spoiling live prompt', () => {
+  const programA = 'DIREITA 180\nAVANCE 1\nDIREITA 180\nAVANCE 1\nDIREITA 0\nAVANCE 1';
+  const programB = 'DIREITA 0\nAVANCE 1\nDIREITA 180\nAVANCE 1\nDIREITA 180\nAVANCE 1';
+  const gridLabel = html => html.match(/aria-label="([^"]+)"/)?.[1];
+
+  for (const [lang, unpainted, painted, prompt] of [
+    ['pt-BR', 'A casa atual não está pintada.', 'A casa atual está pintada.', 'A nova casa já está pintada?'],
+    ['en', 'Current square is not painted.', 'Current square is painted.', 'Is his new square painted yet?']
+  ]) {
+    setLanguage(lang);
+    const uiA = mountCapstone(programA);
+    const uiB = mountCapstone(programB);
+    for (let i = 0; i < 5; i++) {
+      uiA.press('command');
+      uiB.press('command');
+    }
+    for (let i = 0; i < 3; i++) {
+      uiA.press('step');
+      uiB.press('step');
+    }
+
+    // Both reach column 5, row 4, East, with 2 painted cells and the identical live prediction prompt.
+    assert.deepEqual(uiA.parseTiles(), uiB.parseTiles());
+    assert.equal(uiA.live.textContent, uiB.live.textContent);
+    assert.ok(uiA.live.textContent.endsWith(prompt));
+
+    // Only the non-live SVG accessible name reveals whether Tico's current square is already painted.
+    assert.notEqual(gridLabel(uiA.screen.innerHTML), gridLabel(uiB.screen.innerHTML));
+    assert.ok(gridLabel(uiA.screen.innerHTML).includes(unpainted), gridLabel(uiA.screen.innerHTML));
+    assert.ok(gridLabel(uiB.screen.innerHTML).includes(painted), gridLabel(uiB.screen.innerHTML));
+    uiA.cleanup();
+    uiB.cleanup();
+  }
+
+  // Parallel front door: Glowbox starlight grid single-instruction stepping before PLOT.
+  setLanguage('en');
+  const starMachine = new Machine(compileTurtle('FORWARD 1'), true);
+  assert.match(turtleDrawing(starMachine, null, true), /Current square is marked\./);
+  for (let i = 0; i < 3; i++) starMachine.stepInstruction();
+  assert.match(turtleDrawing(starMachine, null, true), /Current square is not marked\./);
 });

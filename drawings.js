@@ -126,9 +126,13 @@ export function turtleDrawing(machine, marker = null, starlight = false, previou
     return `<path d="M${inset} ${point}H${extent - inset} M${point} ${inset}V${extent - inset}"/>`;
   }).join('');
   const heading = t(['East', 'South', 'West', 'North'][ram[HEADING]]);
+  const currentMarked = Boolean(pixels[ram[Y] * GRID + ram[X]]);
+  const currentState = starlight
+    ? currentMarked ? 'Current square is marked.' : 'Current square is not marked.'
+    : currentMarked ? 'Current square is painted.' : 'Current square is not painted.';
   const label = t('Turtle at column {x}, row {y}, facing {heading}. Marked cells: {cells}.', {
     x: ram[X], y: ram[Y], heading, cells: pixels.reduce((sum, bit) => sum + bit, 0)
-  }) + (marker ? ' ' + t('Parcel marker at column {x}, row {y}.', marker) : '') +
+  }) + ' ' + t(currentState) + (marker ? ' ' + t('Parcel marker at column {x}, row {y}.', marker) : '') +
     (previous ? ' ' + t('Previous drawing: {cells} marked cells, {shared} in common.', {
       cells: previous.reduce((sum, bit) => sum + bit, 0),
       shared: previous.reduce((sum, bit, i) => sum + bit * pixels[i], 0)
