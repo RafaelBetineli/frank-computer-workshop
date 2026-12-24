@@ -1,7 +1,7 @@
 import { t, words } from './i18n.js';
 import { action, bind, panel, section, tile, tiles } from './lab-ui.js';
 import { dockScene, flagDrawing, gateDrawing, latchDrawing, relayDrawing, switchRulesDrawing, turtleDrawing } from './drawings.js';
-import { compileTurtle, instruction, Machine, X, Y } from './machine.js';
+import { compileTurtle, instruction, Machine, X, Y, HEADING } from './machine.js';
 
 export function relay(root) {
   let signal = false;
@@ -180,35 +180,120 @@ export function routeLab(root) {
   const plan = [];
   let next = 0;
   let machine = new Machine([], true);
+  let trace = [];
+  let previous = null;
+  let editing = null;
+  const headingNames = ['East', 'South', 'West', 'North'];
+  const headingArrows = ['→', '↓', '←', '↑'];
+  const snapshot = () => ({ x: machine.ram[X], y: machine.ram[Y], heading: machine.ram[HEADING] });
+  const finished = () => plan.length > 0 && next === plan.length;
+  const rewind = () => {
+    next = 0;
+    trace = [];
+    machine = new Machine([], true);
+    editing = null;
+  };
   const ui = panel(root, Object.entries(directions).map(([id, [label]]) => action(id, label)).join('') +
     action('step', t('Walk next step'), true) + action('undo', t('Remove last move')) +
     action('reset', t('Start route again')) + action('clear', t('Clear route')));
+  const stageButton = id => ui.stage.querySelector('[data-action="' + id + '"]');
+  const describe = state => t('Column {x}, row {y}', state) + ' · ' + t(headingNames[state.heading]);
+  const comparison = () => {
+    if (!previous || !next || !previous.trace[next - 1]) return '';
+    const before = previous.trace[next - 1], now = trace[next - 1];
+    const sameSquare = before.x === now.x && before.y === now.y;
+    const sameHeading = before.heading === now.heading;
+    const sameMove = previous.plan[next - 1] === plan[next - 1];
+    const observation = t(!sameSquare ? (sameMove ? 'Same move, different squares.' : 'Tico reached different squares.') :
+      !sameHeading ? 'Same square, different direction.' : 'Same square, same direction.');
+    const card = (label, state, id) => `<div class="route-state">
+      <strong>${label}</strong><span>${directions[id][0]}</span>
+      <span><b class="route-heading" aria-hidden="true">${headingArrows[state.heading]}</b> ${describe(state)}</span></div>`;
+    return `<div class="route-compare"><p class="stage-title">${t('Compare step {number}', { number: next })}</p>
+      <div class="route-pair">${card(t('Before'), before, previous.plan[next - 1])}
+      ${card(t('Now'), now, plan[next - 1])}</div>
+      <p class="route-observation">${observation}</p></div>`;
+  };
   const update = message => {
+    const canEdit = finished();
     ui.stage.innerHTML = `<div class="route-playground"><div class="turtle-screen">${turtleDrawing(machine, marker)}</div>
       <div><p class="stage-title">${t('Your route')}</p>
-      <ol class="route-list">${plan.map((id, index) => `<li${next === index ? ' aria-current="step"' : ''}>${directions[id][0]}</li>`).join('')}</ol></div></div>`;
+      ${canEdit ? `<p class="route-edit-hint">${t('Choose a move to change.')}</p>` : ''}
+      <ol class="route-list">${plan.map((id, index) => `<li${next === index ? ' aria-current="step"' : ''}>
+        ${canEdit ? `<button type="button" class="button route-edit${editing === index ? ' control-on' : ''}"
+          data-action="edit-${index}" aria-pressed="${editing === index}"
+          aria-label="${t('Change step {number}: {move}', { number: index + 1, move: directions[id][0] })}">${directions[id][0]}</button>`
+          : directions[id][0]}
+        ${previous && previous.plan[index] !== id ? `<span class="route-changed">${t('Changed move')}</span>` : ''}</li>`).join('')}</ol></div></div>
+      ${editing !== null ? `<div class="route-compare"><p class="stage-title">${t('Change only step {number}', { number: editing + 1 })}</p>
+        <div class="route-replacements">${Object.entries(directions).filter(([id]) => id !== plan[editing])
+          .map(([id, [label]]) => action('replace-' + id, label)).join('')}${action('cancel-edit', t('Keep this move'))}</div></div>` : ''}
+      ${comparison()}`;
     ui.get('step').disabled = next >= plan.length;
     ui.get('undo').disabled = next > 0 || !plan.length;
     for (const id of Object.keys(directions)) ui.get(id).disabled = next > 0 || plan.length >= 15;
     ui.status(message);
   };
   bind(root, id => {
-    if (id === 'step') {
+    if (id.startsWith('edit-') && finished()) {
+      const index = Number(id.slice(5));
+      if (!Number.isInteger(index) || index < 0 || index >= plan.length) return;
+      if (editing === index) {
+        editing = null;
+        update(t('The route stayed the same.'));
+        stageButton('edit-' + index)?.focus();
+        return;
+      }
+      editing = index;
+      update(t('Choose a different move for step {number}.', { number: index + 1 }));
+      ui.stage.querySelector('[data-action^="replace-"]')?.focus();
+      return;
+    }
+    if (id === 'cancel-edit' && editing !== null) {
+      const index = editing;
+      editing = null;
+      update(t('The route stayed the same.'));
+      stageButton('edit-' + index)?.focus();
+      return;
+    }
+    if (id.startsWith('replace-') && finished() && editing !== null) {
+      const move = id.slice(8);
+      if (!Object.hasOwn(directions, move) || move === plan[editing]) return;
+      previous = { plan: plan.slice(), trace: trace.slice() };
+      plan[editing] = move;
+      rewind();
+      update(t('Only one move changed. Walk the route again and compare each step.'));
+      ui.get('step').focus();
+      return;
+    }
+    if (id === 'step' && next < plan.length) {
+      const keyboard = ui.get('step').matches(':focus-visible');
       if (!next) machine = new Machine(compileTurtle(plan.map(key => directions[key][1]).join('\n')), true);
       machine.stepCommand();
       next++;
-      const position = { x: machine.ram[X], y: machine.ram[Y] };
+      trace.push(snapshot());
+      const position = trace[next - 1];
       const arrived = position.x === marker.x && position.y === marker.y;
-      update(next < plan.length ? t('Tico is at column {x}, row {y}.', position) :
-        t(arrived ? 'The delivery arrived at the marked square!' : 'Route finished. Tico missed the marker. Try a different plan.'));
+      update(!finished() ? t('Tico is at column {x}, row {y}. Facing {heading}.', {
+        ...position, heading: t(headingNames[position.heading])
+      }) : t(arrived ? 'The delivery arrived at the marked square!' :
+        'Tico missed the marker. Change a move or start again.'));
+      if (finished()) stageButton('edit-0')?.focus({ preventScroll: !keyboard });
     } else if (id === 'reset' || id === 'clear') {
-      if (id === 'clear') plan.length = 0;
-      next = 0;
-      machine = new Machine([], true);
-      update(t('Plan a few moves first, then walk the route.'));
-    } else {
-      if (id === 'undo') plan.pop();
-      else plan.push(id);
+      if (id === 'clear') {
+        plan.length = 0;
+        previous = null;
+      }
+      rewind();
+      update(previous ? t('Walk the route again and compare each step.') :
+        t('Plan a few moves first, then walk the route.'));
+    } else if (next === 0 && (id === 'undo' || Object.hasOwn(directions, id))) {
+      // Appending or removing changes the shape of the route, so discard the
+      // one-to-one comparison rather than pairing unrelated steps.
+      if (id === 'undo' && plan.length) plan.pop();
+      else if (Object.hasOwn(directions, id) && plan.length < 15) plan.push(id);
+      else return;
+      previous = null;
       update(t('Route added. Can you predict where Tico will end up?'));
     }
   });

@@ -284,7 +284,7 @@ export const lessons = [
   lesson('route', 'machine', 'Tico', 'route', [
     'Give Tico directions', 'Plan a delivery before moving',
     'Tico has to bring a parcel to the marked square. He follows one direction at a time. Write a little route using the buttons, then walk through it with him.',
-    'Get Tico to the parcel marker using three moves and one turn. Watch his nose when he turns.',
+    'Get Tico to the parcel marker using three moves and one turn. Then change only the turn and walk again. When does his nose point a different way? When is he on a different square?',
     'From the starting square, move forward twice, turn right, then move forward once.',
     'Put a toy on a grid. One person plans the route and the other moves the toy exactly as directed. Keep the planned route visible.',
     'This activity separates planning from execution. Forward moves relative to the turtle’s heading. A turn changes the heading while the position stays the same.',
@@ -292,7 +292,7 @@ export const lessons = [
   ], [
     'Oriente Tico', 'Planeje a entrega antes de sair',
     'Tico precisa levar uma encomenda até o quadrado marcado. Ele segue uma instrução de cada vez. Monte um caminho com os botões e percorra com ele.',
-    'Leve Tico até a marca usando três avanços e uma curva. Repare para onde o nariz dele aponta depois da curva.',
+    'Leve Tico até a marca usando três avanços e uma curva. Depois, troque só a curva e percorra de novo. Quando o nariz dele aponta para outro lado? Quando a casa fica diferente?',
     'Da saída, avance duas vezes, vire à direita e avance mais uma vez.',
     'Ponham um brinquedo sobre uma grade. Uma pessoa planeja o caminho e a outra move o brinquedo exatamente como foi pedido. Deixem o plano à vista.',
     'A atividade separa planejamento e execução. Avançar depende da direção do personagem. Virar muda a direção, mantendo a posição.',
