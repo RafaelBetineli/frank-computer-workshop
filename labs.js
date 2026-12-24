@@ -180,15 +180,18 @@ function pixelStrip(value) {
     [...bitString(value, 8)].map(bit => `<span class="${bit === '1' ? 'on' : ''}" aria-hidden="true">${bit}</span>`).join('') + '</div>');
 }
 
-function listing(machine) {
+function listing(machine, decision = null) {
   const active = machine.current ? machine.pc - 1 : machine.pc;
   const last = machine.last ? machine.program.indexOf(machine.last) : -1;
   const start = Math.max(0, Math.min(active - 2, machine.program.length - 5));
   return `<ol class="listing" aria-label="${t('Program memory')}" start="${start + 1}">${machine.program.slice(start, start + 6).map((item, index) => {
     const address = start + index;
     const next = !machine.halted && address === active;
-    return `<li class="${next ? 'next-instruction' : ''} ${address === last ? 'last-instruction' : ''}"${next ? ' aria-current="step"' : ''}>
-      <span class="address">${address}</span><code>${formatInstruction(item)}</code></li>`;
+    const origin = decision && address === decision.from;
+    const destination = decision && address === decision.to;
+    return `<li class="${next ? 'next-instruction' : ''} ${address === last ? 'last-instruction' : ''}${origin ? ' branch-origin' : ''}${destination ? ' branch-destination' : ''}"${next ? ' aria-current="step"' : ''}>
+      <span class="address">${address}</span><code>${formatInstruction(item)}</code>
+      ${origin || destination ? `<span class="branch-label">${t(origin ? 'From' : 'To')}</span>` : ''}</li>`;
   }).join('')}</ol>`;
 }
 
@@ -223,6 +226,21 @@ function cpuMessage(machine, previous) {
   return t(current ? 'Decode' : 'Execute') + ' · ' + t(current ? plan : result, { acc, previous, value, out });
 }
 
+// A decision belongs to the executed instruction, not the PC shown during Fetch.
+function countdownDecision(machine, executed) {
+  if (!executed || !machine.last || !['JZ', 'JMP'].includes(machine.last.op)) return null;
+  const from = machine.program.indexOf(machine.last);
+  const to = machine.pc;
+  if (from < 0) return null;
+  const values = { from, to, acc: machine.acc, out: machine.out };
+  const message = t(machine.last.op === 'JMP'
+    ? '{from} → {to}. JUMP always goes back to the test. The accumulator is {acc}.'
+    : machine.acc !== 0
+      ? '{from} → {to}. The accumulator is {acc}, not zero. No jump.'
+      : '{from} → {to}. The accumulator is zero. Jump to STOP without writing to the output, which still shows {out}.', values);
+  return { from, to, message };
+}
+
 function arithmeticLab(root, mode) {
   const pixels = mode === 'pixels';
   const countdown = mode === 'branch';
@@ -234,9 +252,10 @@ function arithmeticLab(root, mode) {
   const phase = action('phase', t('Step phase'), phaseFirst);
   const ui = panel(root, (phaseFirst ? phase + step : step + phase) +
     action('reset', t('Reset')) + (pixels || countdown ? action('operand', '') : ''));
-  function update(previous) {
-    const message = phaseFirst ? cpuMessage(machine, previous) : machine.message;
-    ui.stage.innerHTML = `<div class="stage-stack cpu-panel">${section(t('Program memory'), listing(machine))}
+  function update(previous, executed = false) {
+    const decision = countdown ? countdownDecision(machine, executed) : null;
+    const message = decision?.message ?? (phaseFirst ? cpuMessage(machine, previous) : machine.message);
+    ui.stage.innerHTML = `<div class="stage-stack cpu-panel">${section(t('Program memory'), listing(machine, decision))}
       ${readouts(machine)}${pixels ? pixelStrip(machine.out) : ''}
       <div class="diagram-stack">${processorDrawing(machine, false, message)}</div>
       <p class="figure-note">${t('Next phase: {phase}', { phase: t(machine.halted ? 'Stopped' : machine.phase) })}</p></div>`;
@@ -248,11 +267,12 @@ function arithmeticLab(root, mode) {
   }
   bind(root, id => {
     const previous = machine.acc;
+    const executed = (id === 'step' || (id === 'phase' && machine.phase === 'Execute')) && !machine.halted;
     if (id === 'step') machine.stepInstruction();
     if (id === 'phase') machine.stepPhase();
     if (id === 'operand') second = countdown ? (second + 1) % 5 : second === 3 ? 4 : 3;
     if (id === 'reset' || id === 'operand') machine = new Machine(program());
-    update(previous);
+    update(previous, executed);
   });
   update();
 }

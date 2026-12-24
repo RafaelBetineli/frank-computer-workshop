@@ -341,6 +341,11 @@ Instruction word|Palavra de instrução
 Turn the bits to choose an instruction and its number.|Mude os bits para escolher a instrução e o número.
 Reset the machine before sending another word.|Reinicie a máquina antes de enviar outra palavra.
 Starting count: {value}|Contagem inicial: {value}
+From|De
+To|Para
+{from} → {to}. JUMP always goes back to the test. The accumulator is {acc}.|{from} → {to}. SALTE sempre volta ao teste. O acumulador vale {acc}.
+{from} → {to}. The accumulator is {acc}, not zero. No jump.|{from} → {to}. O acumulador vale {acc}, não é zero. Não saltou.
+{from} → {to}. The accumulator is zero. Jump to STOP without writing to the output, which still shows {out}.|{from} → {to}. O acumulador vale zero. Salta para PARE sem gravar na saída, que ainda mostra {out}.
 Station gate test: {state}.|Teste do portão da estação: {state}.
 Dock bell test: {state}.|Teste da campainha do cais: {state}.
 Lamp test: {state}.|Teste da lâmpada: {state}.
