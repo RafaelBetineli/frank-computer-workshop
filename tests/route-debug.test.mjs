@@ -55,6 +55,10 @@ for (const lang of ['pt-BR', 'en']) {
     ui.press('edit-2');
     assert.match(ui.stage.innerHTML, /Change only step 3|Troque só o passo 3/);
     assert.equal(ui.stage.buttons.has('replace-left'), false);
+    ui.press('edit-2');
+    assert.doesNotMatch(ui.stage.innerHTML, /Change only step 3|Troque só o passo 3/);
+    assert.equal(ui.focused(), 'edit-2');
+    ui.press('edit-2');
     ui.press('cancel-edit');
     assert.equal(ui.focused(), 'edit-2');
     ui.press('edit-2');

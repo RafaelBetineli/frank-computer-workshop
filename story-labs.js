@@ -238,6 +238,12 @@ export function routeLab(root) {
     if (id.startsWith('edit-') && finished()) {
       const index = Number(id.slice(5));
       if (!Number.isInteger(index) || index < 0 || index >= plan.length) return;
+      if (editing === index) {
+        editing = null;
+        update(t('The route stayed the same.'));
+        stageButton('edit-' + index)?.focus();
+        return;
+      }
       editing = index;
       update(t('Choose a different move for step {number}.', { number: index + 1 }));
       ui.stage.querySelector('[data-action^="replace-"]')?.focus();

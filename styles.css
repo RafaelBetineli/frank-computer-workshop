@@ -212,7 +212,7 @@ textarea[aria-invalid="true"] { border-color: #ad443c; }
 .diagram-stack { width: min(100%, 530px); margin-inline: auto; }
 .hero h1 { letter-spacing: -.062em; }
 .top { position: sticky; z-index: 2; top: 0; }
-.lesson { scroll-margin-top: 88px; }
+.lesson, button, textarea, summary { scroll-margin-top: 88px; }
 .lesson:focus { outline: none; }
 .lesson:focus-visible #lesson-title { text-decoration: underline; text-decoration-color: #b99fe4; text-decoration-thickness: 3px; text-underline-offset: 5px; }
 .controls-first .lab-footer { border-top: 0; border-bottom: 1px solid #e7deed; }
@@ -221,7 +221,7 @@ textarea[aria-invalid="true"] { border-color: #ad443c; }
 #program + button { margin-bottom: 4px; }
 .cpu-panel > div + div { margin-top: 10px; }
 @media (max-width: 630px) {
-  .lesson { scroll-margin-top: 71px; }
+  .lesson, button, textarea, summary { scroll-margin-top: 71px; }
 }
 @media (max-width: 630px) {
   .console .turtle-screen { order: -1; }

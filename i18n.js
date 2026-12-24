@@ -315,8 +315,6 @@ Counter bits|Bits do contador
 Your route|Seu caminho
 Parcel marker at column {x}, row {y}.|Marca da entrega na coluna {x}, linha {y}.
 The delivery arrived at the marked square!|A entrega chegou à casa marcada!
-Route finished. Tico missed the marker. Try a different plan.|Caminho concluído. Tico não chegou à marca. Tente outro plano.
-Tico is at column {x}, row {y}.|Tico está na coluna {x}, linha {y}.
 Route added. Can you predict where Tico will end up?|Instrução adicionada. Você consegue prever onde Tico vai parar?
 Choose a move to change.|Escolha um movimento para trocar.
 Change step {number}: {move}|Trocar passo {number}: {move}
