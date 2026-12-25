@@ -292,9 +292,12 @@ function turtle(root, mode, draft, previousDrawings) {
   `<div class="stage-stack">
     <div class="console">
       <div><label for="program" class="caption turtle-help">${t('Your program')}</label>
-        <textarea id="program" aria-describedby="code-help" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="4000"></textarea>
+        <textarea id="program" aria-describedby="code-help program-draft-status" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="4000"></textarea>
         <button class="button" type="button" data-action="load">${t('Load program')}</button>
+        <button class="button" type="button" data-action="restore-text" hidden>${t('Restore loaded text')}</button>
+        <p id="program-draft-status" class="turtle-help" hidden></p>
         <p id="code-help" class="turtle-help">${t(mode === 'turtle' ? 'FORWARD 1–30 · RIGHT or LEFT 90' : 'FORWARD 1–30 · RIGHT or LEFT 90 · REPEAT 4 [ … ]')}</p>
+        <p class="caption turtle-help">${t('Loaded source')}</p>
         <ol class="source-view" aria-label="${t('Loaded source')}"></ol>
       </div>
       ${inspect ? '<div class="inspector-board"><div class="turtle-screen"></div><div class="cell-counts"></div></div>' : '<div class="turtle-screen"></div>'}
@@ -303,6 +306,9 @@ function turtle(root, mode, draft, previousDrawings) {
   </div>`);
   const editor = ui.stage.querySelector('textarea');
   const sourceView = ui.stage.querySelector('.source-view');
+  const draftStatus = ui.stage.querySelector('#program-draft-status');
+  const restoreText = ui.stage.querySelector('[data-action="restore-text"]');
+  const loadButton = ui.stage.querySelector('[data-action="load"]');
   const screen = ui.stage.querySelector('.turtle-screen');
   const compare = ui.get('compare');
   let comparing = false;
@@ -318,16 +324,23 @@ function turtle(root, mode, draft, previousDrawings) {
       </div>`);
     }
   }
-  editor.value = draft ?? loadedSource;
-  if (draft !== undefined) {
+  // A draft can be different from the code last loaded into the CPU.
+  // Preserve that distinction when the lesson is reopened or its language changes.
+  const saved = typeof draft === 'string' ? { text: draft, loadedSource: draft } : draft;
+  if (saved !== undefined) {
     editor.dataset.edited = '';
     try {
-      machine = new Machine(compileTurtle(draft), true);
-      loadedSource = draft;
+      machine = new Machine(compileTurtle(saved.loadedSource), true);
+      loadedSource = saved.loadedSource;
     } catch {
-      editor.setAttribute('aria-invalid', 'true');
+      // Keep the starter loaded if an older draft could not be compiled.
     }
   }
+  editor.value = saved?.text ?? loadedSource;
+  editor.dataset.loadedSource = loadedSource;
+  const hasDraft = () => editor.value !== loadedSource;
+  const draftMessage = () => t('Program edited. Press Load program to use your changes.');
+  let loadError = '';
   function stop() {
     clearInterval(timer);
     timer = null;
@@ -393,22 +406,38 @@ function turtle(root, mode, draft, previousDrawings) {
         tile(t('Facing'), t(['East', 'South', 'West', 'North'][machine.ram[2]]))
       );
     }
+    const pending = hasDraft();
+    draftStatus.hidden = !pending;
+    draftStatus.textContent = pending ? loadError || draftMessage() : '';
+    restoreText.hidden = !pending;
+    loadButton.classList.toggle('button-primary', pending);
     for (const id of ['command', 'step', 'phase']) {
-      if (ui.get(id)) ui.get(id).disabled = machine.halted || timer !== null;
+      if (ui.get(id)) ui.get(id).disabled = pending || machine.halted || timer !== null;
     }
-    ui.get('run').disabled = machine.halted;
+    ui.get('run').disabled = pending || machine.halted;
+    ui.get('reset').disabled = pending;
     ui.label('run', t(timer !== null ? 'Pause' : 'Run'));
-    ui.status(message || machine.message);
+    ui.status(message || (pending ? loadError || draftMessage() : machine.message));
   }
   editor.addEventListener('input', () => {
     editor.dataset.edited = '';
     if (timer !== null) stop();
-    update(t('Program edited. Press Load program to use your changes.'));
+    loadError = '';
+    editor.removeAttribute('aria-invalid');
+    update(hasDraft() ? draftMessage() : t('The loaded text is restored.'));
   });
   bind(root, id => {
     if (id === 'compare') {
       comparing = !comparing;
       drawScreen();
+      return;
+    }
+    if (id === 'restore-text') {
+      editor.value = loadedSource;
+      loadError = '';
+      editor.removeAttribute('aria-invalid');
+      update(t('The loaded text is restored.'));
+      editor.focus();
       return;
     }
     if (id === 'load') {
@@ -419,16 +448,20 @@ function turtle(root, mode, draft, previousDrawings) {
           previousDrawings.set(mode, machine.pixels.slice());
         }
         loadedSource = editor.value;
+        editor.dataset.loadedSource = loadedSource;
+        loadError = '';
         machine = new Machine(compiled, true);
         editor.removeAttribute('aria-invalid');
         update(t(inspect ? 'Program loaded. Try Step instruction.' : 'Program loaded. Choose Step command or Run.'));
       } catch (error) {
         editor.setAttribute('aria-invalid', 'true');
-        update(error.message + ' ' + t('The previous program is still loaded.'));
+        loadError = error.message + ' ' + t('The previous program is still loaded.');
+        update(loadError);
         editor.focus();
       }
       return;
     }
+    if (hasDraft()) return;
     if (id === 'reset') {
       stop();
       machine = new Machine(compileTurtle(loadedSource), true);
@@ -450,7 +483,7 @@ function turtle(root, mode, draft, previousDrawings) {
     }
     update(undefined, id === 'step' || id === 'phase');
   });
-  update(inspect && !editor.hasAttribute('aria-invalid') ? t('Program loaded. Try Step instruction.') : undefined);
+  update(inspect && !hasDraft() ? t('Program loaded. Try Step instruction.') : undefined);
   return stop;
 }
 

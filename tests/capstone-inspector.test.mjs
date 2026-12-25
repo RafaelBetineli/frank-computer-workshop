@@ -7,6 +7,7 @@ import { compileTurtle, Machine } from '../machine.js';
 
 function mountCapstone(draft) {
   const buttons = new Map();
+  let onInput;
   const textarea = {
     value: '',
     dataset: {},
@@ -14,10 +15,13 @@ function mountCapstone(draft) {
     setAttribute(k, v) { this.attrs.set(k, v); },
     removeAttribute(k) { this.attrs.delete(k); },
     hasAttribute(k) { return this.attrs.has(k); },
-    addEventListener() {},
+    addEventListener(name, fn) { if (name === 'input') onInput = fn; },
     focus() {}
   };
   const sourceView = { innerHTML: '' };
+  const draftStatus = { hidden: true, textContent: '' };
+  const restoreText = { hidden: true };
+  const loadButton = { classList: { toggle() {} } };
   const screen = { innerHTML: '', insertAdjacentHTML() {} };
   const cellCounts = { innerHTML: '' };
   const cpuPanel = { innerHTML: '' };
@@ -26,6 +30,9 @@ function mountCapstone(draft) {
     querySelector(selector) {
       if (selector === 'textarea') return textarea;
       if (selector === '.source-view') return sourceView;
+      if (selector === '#program-draft-status') return draftStatus;
+      if (selector === '[data-action="restore-text"]') return restoreText;
+      if (selector === '[data-action="load"]') return loadButton;
       if (selector === '.turtle-screen') return screen;
       if (selector === '.cell-counts') return cellCounts;
       if (selector === '.cpu-panel') return cpuPanel;
@@ -63,7 +70,8 @@ function mountCapstone(draft) {
   const press = id => onClick({ target: { closest: () => ({ dataset: { action: id } }) } });
   const parseTiles = () => [...cellCounts.innerHTML.matchAll(/class="tile (selected|)"[^>]*><small>([^<]+)<\/small><strong>([^<]+)<\/strong>/g)]
     .map(([, sel, label, value]) => ({ label, value, selected: sel === 'selected' }));
-  return { textarea, screen, cellCounts, live, buttons, press, parseTiles, cleanup };
+  return { textarea, screen, cellCounts, live, buttons, press, parseTiles, cleanup, draftStatus, restoreText,
+    edit(text) { textarea.value = text; onInput(); } };
 }
 
 test('lesson 21 highlights stored position on STORE and painted cells on PLOT separately', () => {
@@ -174,4 +182,73 @@ test('grid accessible name distinguishes an unpainted vs already painted current
   assert.match(turtleDrawing(starMachine, null, true), /Current square is marked\./);
   for (let i = 0; i < 3; i++) starMachine.stepInstruction();
   assert.match(turtleDrawing(starMachine, null, true), /Current square is not marked\./);
+});
+
+test('editing the capstone does not execute stale instructions while the draft is pending', () => {
+  setLanguage('en');
+  const ui = mountCapstone('FORWARD 1');
+  ui.press('phase'); // Fetch, leaving the old instruction in flight.
+  ui.edit('FORWARD 3');
+  assert.equal(ui.draftStatus.hidden, false);
+  assert.equal(ui.restoreText.hidden, false);
+  assert.match(ui.draftStatus.textContent, /Press Load program/);
+  for (const id of ['step', 'command', 'phase', 'run', 'reset']) {
+    assert.equal(ui.buttons.get(id).disabled, true, id);
+    ui.press(id);
+  }
+  assert.equal(ui.parseTiles()[0].value, 'Column 4, row 4');
+  ui.press('load');
+  assert.equal(ui.draftStatus.hidden, true);
+  assert.equal(ui.buttons.get('step').disabled, false);
+  ui.press('command');
+  assert.equal(ui.parseTiles()[0].value, 'Column 7, row 4');
+  assert.equal(ui.parseTiles()[1].value, '4');
+  ui.cleanup();
+});
+
+test('a failed load retains the valid program but cannot run it accidentally', () => {
+  setLanguage('pt-BR');
+  const ui = mountCapstone('AVANCE 1');
+  ui.edit('AVANCE XYZ');
+  ui.press('load');
+  assert.equal(ui.textarea.hasAttribute('aria-invalid'), true);
+  assert.match(ui.draftStatus.textContent, /programa anterior continua carregado/);
+  assert.equal(ui.buttons.get('command').disabled, true);
+  ui.press('command');
+  assert.equal(ui.parseTiles()[0].value, 'Coluna 4, linha 4');
+  ui.press('restore-text');
+  assert.equal(ui.textarea.value, 'AVANCE 1');
+  assert.equal(ui.textarea.hasAttribute('aria-invalid'), false);
+  assert.equal(ui.draftStatus.hidden, true);
+  ui.press('command');
+  assert.equal(ui.parseTiles()[0].value, 'Coluna 5, linha 4');
+  ui.cleanup();
+});
+
+test('reverting the text without loading resumes the exact previously loaded program', () => {
+  setLanguage('en');
+  const ui = mountCapstone('FORWARD 1');
+  ui.press('step'); // LOAD X
+  ui.press('step'); // DX (next x=5; RAM still x=4)
+  ui.edit('FORWARD 3');
+  ui.edit('FORWARD 1');
+  assert.equal(ui.draftStatus.hidden, true);
+  ui.press('step'); // STORE X, not a fresh run
+  assert.equal(ui.parseTiles()[0].value, 'Column 5, row 4');
+  assert.equal(ui.parseTiles()[1].value, '1');
+  assert.match(ui.screen.innerHTML, /Current square is not painted\./);
+  assert.ok(ui.live.textContent.endsWith('Is his new square painted yet?'));
+  ui.cleanup();
+});
+
+test('reopening a lesson with pending text restores the loaded source separately', () => {
+  setLanguage('pt-BR');
+  const ui = mountCapstone({ text: 'FORWARD 3', loadedSource: 'FORWARD 1' });
+  assert.equal(ui.textarea.value, 'FORWARD 3');
+  assert.equal(ui.textarea.dataset.loadedSource, 'FORWARD 1');
+  assert.equal(ui.buttons.get('command').disabled, true);
+  ui.press('restore-text');
+  ui.press('command');
+  assert.equal(ui.parseTiles()[0].value, 'Coluna 5, linha 4');
+  ui.cleanup();
 });

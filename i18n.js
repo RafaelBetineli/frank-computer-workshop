@@ -206,6 +206,8 @@ Tico turned to face {heading} without changing squares.|Tico virou para o {headi
 Row|Linha
 Facing|Direção
 Program edited. Press Load program to use your changes.|Programa editado. Use Carregar programa para aplicar as mudanças.
+Restore loaded text|Voltar ao texto carregado
+The loaded text is restored.|O texto carregado foi restaurado.
 Program loaded. Choose Step command or Run.|Programa carregado. Escolha Passo de comando ou Rodar.
 Program loaded. Try Step instruction.|Programa carregado. Experimente Passo de instrução.
 The previous program is still loaded.|O programa anterior continua carregado.

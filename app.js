@@ -120,7 +120,7 @@ function renderGuide() {
 
 function leaveActivity() {
   const editor = lesson.querySelector('#program[data-edited]');
-  if (active && editor) drafts.set(active.id, editor.value);
+  if (active && editor) drafts.set(active.id, { text: editor.value, loadedSource: editor.dataset.loadedSource });
   if (cleanup) cleanup();
 }
 
